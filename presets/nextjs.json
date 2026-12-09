@@ -1,0 +1,9 @@
+{
+  "stack": "Next.js (App Router), React",
+  "checks": { "lint": "npm run lint", "format": null, "build": "npm run build", "test": null },
+  "avoidBuild": "next build deletes .next and breaks a running dev server",
+  "qa": "browser",
+  "seo": true,
+  "neverRun": ["npm publish"],
+  "agentRules": []
+}

@@ -1,0 +1,8 @@
+{
+  "stack": "",
+  "checks": { "lint": null, "format": null, "build": null, "test": null },
+  "qa": "manual",
+  "seo": false,
+  "neverRun": [],
+  "agentRules": []
+}

@@ -1,0 +1,950 @@
+{
+ "state": {
+  "now": 0,
+  "paused": false,
+  "security": {
+   "off": false
+  },
+  "root": "/workspace",
+  "tasks": [
+   {
+    "holdReason": "Waiting for the new designs from the design team (2026-12-09 09:32)",
+    "branches": {},
+    "id": "web/redesign-the-checkout-page",
+    "project": "web",
+    "name": "redesign-the-checkout-page",
+    "affected": [
+     "web",
+     "api"
+    ],
+    "title": "Redesign the checkout page",
+    "status": "ON HOLD",
+    "phase": "hold",
+    "reviewVerdict": null,
+    "reviewRounds": 0,
+    "seoVerdict": null,
+    "qaVerdict": null,
+    "qa": null,
+    "createdAt": 1796788921884,
+    "mtime": 1796788921884,
+    "group": null,
+    "stats": {
+     "total": 0,
+     "roles": {
+      "analyst": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "developer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "reviewer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "qa": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      }
+     }
+    },
+    "live": {
+     "analyst": {
+      "busy": false,
+      "lastAction": null
+     },
+     "developer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "reviewer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "qa": {
+      "busy": false,
+      "lastAction": null
+     }
+    }
+   },
+   {
+    "holdReason": "",
+    "branches": {
+     "api": "master"
+    },
+    "id": "api/cache-the-product-list-for-60-seconds",
+    "project": "api",
+    "name": "cache-the-product-list-for-60-seconds",
+    "affected": [
+     "api"
+    ],
+    "title": "Cache the product list for 60 seconds",
+    "status": "IN REVIEW",
+    "phase": "reviewing",
+    "reviewVerdict": null,
+    "reviewRounds": 0,
+    "seoVerdict": null,
+    "qaVerdict": null,
+    "qa": null,
+    "createdAt": 1796788917872,
+    "mtime": 1796788917904,
+    "group": null,
+    "stats": {
+     "total": 0,
+     "roles": {
+      "analyst": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "developer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "reviewer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "qa": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      }
+     }
+    },
+    "live": {
+     "analyst": {
+      "busy": false,
+      "lastAction": null
+     },
+     "developer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "reviewer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "qa": {
+      "busy": false,
+      "lastAction": null
+     }
+    }
+   },
+   {
+    "holdReason": "",
+    "branches": {},
+    "id": "api/add-rate-limiting-to-the-health-endpoint",
+    "project": "api",
+    "name": "add-rate-limiting-to-the-health-endpoint",
+    "affected": [
+     "api"
+    ],
+    "title": "Add rate limiting to the health endpoint",
+    "status": "AWAITING APPROVAL",
+    "phase": "awaiting",
+    "reviewVerdict": null,
+    "reviewRounds": 0,
+    "seoVerdict": null,
+    "qaVerdict": null,
+    "qa": null,
+    "createdAt": 1796788913884,
+    "mtime": 1796788913884,
+    "group": null,
+    "stats": {
+     "total": 0,
+     "roles": {
+      "analyst": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "developer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "reviewer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "qa": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      }
+     }
+    },
+    "live": {
+     "analyst": {
+      "busy": false,
+      "lastAction": null
+     },
+     "developer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "reviewer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "qa": {
+      "busy": false,
+      "lastAction": null
+     }
+    }
+   },
+   {
+    "holdReason": "",
+    "branches": {
+     "web": "master"
+    },
+    "id": "web/fix-layout-shift-in-the-site-header",
+    "project": "web",
+    "name": "fix-layout-shift-in-the-site-header",
+    "affected": [
+     "web"
+    ],
+    "title": "Fix layout shift in the site header",
+    "status": "IN REVIEW",
+    "phase": "review-failed",
+    "reviewVerdict": "CHANGES REQUIRED",
+    "reviewRounds": 1,
+    "seoVerdict": null,
+    "qaVerdict": null,
+    "qa": null,
+    "createdAt": 1796788909840,
+    "mtime": 1796788911880,
+    "group": null,
+    "stats": {
+     "total": 0,
+     "roles": {
+      "analyst": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "developer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "reviewer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "qa": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      }
+     }
+    },
+    "live": {
+     "analyst": {
+      "busy": false,
+      "lastAction": null
+     },
+     "developer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "reviewer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "qa": {
+      "busy": false,
+      "lastAction": null
+     }
+    }
+   },
+   {
+    "holdReason": "",
+    "branches": {
+     "web": "master"
+    },
+    "id": "web/add-a-promo-banner-to-the-home-page",
+    "project": "web",
+    "name": "add-a-promo-banner-to-the-home-page",
+    "affected": [
+     "web"
+    ],
+    "title": "Add a promo banner to the home page",
+    "status": "DONE",
+    "phase": "done",
+    "reviewVerdict": "APPROVED FOR QA",
+    "reviewRounds": 2,
+    "seoVerdict": "SEO PASSED",
+    "qaVerdict": "QA PASSED",
+    "qa": {
+     "pass": 3,
+     "fail": 0,
+     "notRun": 0,
+     "manual": 0
+    },
+    "createdAt": 1796788906816,
+    "mtime": 1796788906816,
+    "group": null,
+    "stats": {
+     "total": 0,
+     "roles": {
+      "analyst": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "developer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "reviewer": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      },
+      "qa": {
+       "count": 0,
+       "tools": {},
+       "last": null
+      }
+     }
+    },
+    "live": {
+     "analyst": {
+      "busy": false,
+      "lastAction": null
+     },
+     "developer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "reviewer": {
+      "busy": false,
+      "lastAction": null
+     },
+     "qa": {
+      "busy": false,
+      "lastAction": null
+     }
+    }
+   }
+  ],
+  "live": {
+   "analyst": {
+    "busy": false,
+    "lastAction": null
+   },
+   "developer": {
+    "busy": false,
+    "lastAction": null
+   },
+   "reviewer": {
+    "busy": false,
+    "lastAction": null
+   },
+   "qa": {
+    "busy": false,
+    "lastAction": null
+   }
+  },
+  "feed": [],
+  "projects": [
+   "web",
+   "api"
+  ],
+  "brand": "ShipGate Demo",
+  "projectInfo": [
+   {
+    "name": "web",
+    "qa": "browser",
+    "seo": true,
+    "stack": "Next.js (App Router), React"
+   },
+   {
+    "name": "api",
+    "qa": "browser",
+    "seo": false,
+    "stack": "Node.js, Express, SQL"
+   }
+  ],
+  "runs": {
+   "config": {
+    "autoRunAfterApprove": true,
+    "autoReviseAfterReject": true,
+    "autoAdvance": false,
+    "qaHeadless": true,
+    "browserFor": {
+     "develop": false,
+     "review": false,
+     "qa": false
+    },
+    "model": null,
+    "models": {
+     "scope": null,
+     "develop": null,
+     "review": null,
+     "seo": null,
+     "qa": null,
+     "ask": "sonnet"
+    }
+   },
+   "claude": {
+    "found": true,
+    "command": "claude"
+   },
+   "current": null,
+   "running": [],
+   "queue": [],
+   "recent": [
+    {
+     "id": "rmxflqbm0y87h",
+     "kind": "scope",
+     "taskId": null,
+     "project": "web",
+     "label": "Analyst: new scope for web + api: \"Redesign the checkout page\"",
+     "state": "done",
+     "queuedAt": 1796788919880,
+     "startedAt": 1796788919880,
+     "endedAt": 1796788919913,
+     "exitCode": 0,
+     "resultText": "STAGE 1 STATUS: READY FOR APPROVAL. Open the dashboard and approve or reject the scope.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": null,
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 16140,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflqa28oxkf",
+     "kind": "develop",
+     "taskId": "api/cache-the-product-list-for-60-seconds",
+     "project": "api",
+     "label": "Developer: coding cache-the-product-list-for-60-seconds",
+     "state": "done",
+     "queuedAt": 1796788917872,
+     "startedAt": 1796788917872,
+     "endedAt": 1796788917907,
+     "exitCode": 0,
+     "resultText": "Stage 2 done: status is IN REVIEW. Start the Reviewer when you are ready.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "id": "rmxflq8idv9ss",
+     "kind": "scope",
+     "taskId": null,
+     "project": "api",
+     "label": "Analyst: new scope for api: \"Cache the product list for 60 seconds\"",
+     "state": "done",
+     "queuedAt": 1796788915861,
+     "startedAt": 1796788915862,
+     "endedAt": 1796788915891,
+     "exitCode": 0,
+     "resultText": "STAGE 1 STATUS: READY FOR APPROVAL. Open the dashboard and approve or reject the scope.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": null,
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 16140,
+     "mainModel": "fake-agent"
+    },
+    {
+     "id": "rmxflq6ylhnvf",
+     "kind": "scope",
+     "taskId": null,
+     "project": "api",
+     "label": "Analyst: new scope for api: \"Add rate limiting to the health endpoint\"",
+     "state": "done",
+     "queuedAt": 1796788913853,
+     "startedAt": 1796788913855,
+     "endedAt": 1796788913887,
+     "exitCode": 0,
+     "resultText": "STAGE 1 STATUS: READY FOR APPROVAL. Open the dashboard and approve or reject the scope.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": null,
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 16140,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflq5etw25h",
+     "kind": "review",
+     "taskId": "web/fix-layout-shift-in-the-site-header",
+     "project": "web",
+     "label": "Reviewer: reviewing fix-layout-shift-in-the-site-header",
+     "state": "done",
+     "queuedAt": 1796788911845,
+     "startedAt": 1796788911846,
+     "endedAt": 1796788911884,
+     "exitCode": 0,
+     "resultText": "Review found 2 issues: send it back to the Developer (round 2 only verifies the fixes).",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflq3v1x09o",
+     "kind": "develop",
+     "taskId": "web/fix-layout-shift-in-the-site-header",
+     "project": "web",
+     "label": "Developer: coding fix-layout-shift-in-the-site-header",
+     "state": "done",
+     "queuedAt": 1796788909837,
+     "startedAt": 1796788909838,
+     "endedAt": 1796788909874,
+     "exitCode": 0,
+     "resultText": "Stage 2 done: status is IN REVIEW. Start the Reviewer when you are ready.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "id": "rmxflq2p3a82d",
+     "kind": "scope",
+     "taskId": null,
+     "project": "web",
+     "label": "Analyst: new scope for web: \"Fix layout shift in the site header\"",
+     "state": "done",
+     "queuedAt": 1796788908327,
+     "startedAt": 1796788908328,
+     "endedAt": 1796788908359,
+     "exitCode": 0,
+     "resultText": "STAGE 1 STATUS: READY FOR APPROVAL. Open the dashboard and approve or reject the scope.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": null,
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 16140,
+     "mainModel": "fake-agent"
+    },
+    {
+     "coverage": {
+      "planned": 3,
+      "tested": 3
+     },
+     "attempt": 1,
+     "id": "rmxflpzzdx2gc",
+     "kind": "qa",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "QA: testing add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788904809,
+     "startedAt": 1796788904811,
+     "endedAt": 1796788904851,
+     "exitCode": 0,
+     "resultText": "QA passed: 3 of 3 cases.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 21520,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflpyflgrhb",
+     "kind": "seo",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "SEO Checker: checking add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788902801,
+     "startedAt": 1796788902802,
+     "endedAt": 1796788902836,
+     "exitCode": 0,
+     "resultText": "SEO check passed.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 5380,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflpwvssla1",
+     "kind": "review",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "Reviewer: reviewing add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788900792,
+     "startedAt": 1796788900793,
+     "endedAt": 1796788900831,
+     "exitCode": 0,
+     "resultText": "Review passed. Start QA when you want it.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflpvbzug3t",
+     "kind": "develop",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "Developer: reworking add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788898783,
+     "startedAt": 1796788898785,
+     "endedAt": 1796788898821,
+     "exitCode": 0,
+     "resultText": "Stage 2 done: status is IN REVIEW. Start the Reviewer when you are ready.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflpts6e29a",
+     "kind": "review",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "Reviewer: reviewing add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788896774,
+     "startedAt": 1796788896775,
+     "endedAt": 1796788896810,
+     "exitCode": 0,
+     "resultText": "Review found 2 issues: send it back to the Developer (round 2 only verifies the fixes).",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "attempt": 1,
+     "id": "rmxflps8bfwqm",
+     "kind": "develop",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "Developer: coding add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788894763,
+     "startedAt": 1796788894764,
+     "endedAt": 1796788894804,
+     "exitCode": 0,
+     "resultText": "Stage 2 done: status is IN REVIEW. Start the Reviewer when you are ready.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    {
+     "id": "rmxflpr2bvu2r",
+     "kind": "scope",
+     "taskId": null,
+     "project": "web",
+     "label": "Analyst: new scope for web: \"Add a promo banner to the home page\"",
+     "state": "done",
+     "queuedAt": 1796788893251,
+     "startedAt": 1796788893255,
+     "endedAt": 1796788893289,
+     "exitCode": 0,
+     "resultText": "STAGE 1 STATUS: READY FOR APPROVAL. Open the dashboard and approve or reject the scope.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": null,
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 16140,
+     "mainModel": "fake-agent"
+    }
+   ],
+   "asking": [],
+   "chatRev": 0,
+   "byTask": {
+    "web/add-a-promo-banner-to-the-home-page": {
+     "coverage": {
+      "planned": 3,
+      "tested": 3
+     },
+     "attempt": 1,
+     "id": "rmxflpzzdx2gc",
+     "kind": "qa",
+     "taskId": "web/add-a-promo-banner-to-the-home-page",
+     "project": "web",
+     "label": "QA: testing add-a-promo-banner-to-the-home-page",
+     "state": "done",
+     "queuedAt": 1796788904809,
+     "startedAt": 1796788904811,
+     "endedAt": 1796788904851,
+     "exitCode": 0,
+     "resultText": "QA passed: 3 of 3 cases.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 21520,
+     "mainModel": "fake-agent"
+    },
+    "web/fix-layout-shift-in-the-site-header": {
+     "attempt": 1,
+     "id": "rmxflq5etw25h",
+     "kind": "review",
+     "taskId": "web/fix-layout-shift-in-the-site-header",
+     "project": "web",
+     "label": "Reviewer: reviewing fix-layout-shift-in-the-site-header",
+     "state": "done",
+     "queuedAt": 1796788911845,
+     "startedAt": 1796788911846,
+     "endedAt": 1796788911884,
+     "exitCode": 0,
+     "resultText": "Review found 2 issues: send it back to the Developer (round 2 only verifies the fixes).",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    },
+    "api/cache-the-product-list-for-60-seconds": {
+     "attempt": 1,
+     "id": "rmxflqa28oxkf",
+     "kind": "develop",
+     "taskId": "api/cache-the-product-list-for-60-seconds",
+     "project": "api",
+     "label": "Developer: coding cache-the-product-list-for-60-seconds",
+     "state": "done",
+     "queuedAt": 1796788917872,
+     "startedAt": 1796788917872,
+     "endedAt": 1796788917907,
+     "exitCode": 0,
+     "resultText": "Stage 2 done: status is IN REVIEW. Start the Reviewer when you are ready.",
+     "numTurns": 4,
+     "costUsd": 0.0123,
+     "finalStatus": "IN REVIEW",
+     "tokens": {
+      "input": 4800,
+      "output": 720,
+      "cacheRead": 16000,
+      "cacheWrite": 0,
+      "total": 21520
+     },
+     "models": {},
+     "liveTokens": 10760,
+     "mainModel": "fake-agent"
+    }
+   },
+   "usage": {
+    "rate": null,
+    "today": {
+     "tokens": 301280,
+     "output": 10080,
+     "costUsd": 0.17220000000000005,
+     "runs": 14
+    },
+    "week": {
+     "tokens": 301280,
+     "output": 10080,
+     "costUsd": 0.17220000000000005,
+     "runs": 14
+    },
+    "live": 0,
+    "dailyBudgetUsd": null,
+    "minPlanLeftPct": null,
+    "byTask": {
+     "web/add-a-promo-banner-to-the-home-page": {
+      "tokens": 129120,
+      "costUsd": 0.0738,
+      "byKind": {
+       "develop": 43040,
+       "review": 43040,
+       "seo": 21520,
+       "qa": 21520
+      }
+     },
+     "web/fix-layout-shift-in-the-site-header": {
+      "tokens": 43040,
+      "costUsd": 0.0246,
+      "byKind": {
+       "develop": 21520,
+       "review": 21520
+      }
+     },
+     "api/cache-the-product-list-for-60-seconds": {
+      "tokens": 21520,
+      "costUsd": 0.0123,
+      "byKind": {
+       "develop": 21520
+      }
+     }
+    }
+   }
+  },
+  "asks": [],
+  "workspaces": [],
+  "archived": [],
+  "trash": []
+ },
+ "docs": {
+  "web/redesign-the-checkout-page": {
+   "id": "web/redesign-the-checkout-page",
+   "text": "# Redesign the checkout page\n\nStatus: ON HOLD\nHold reason:       Waiting for the new designs from the design team (2026-12-09 09:32)\nHeld from:         AWAITING APPROVAL\n\n## 1. Task Summary\n\nRedesign the checkout page\n\nAffected projects: web, api\n\n## 2. Problem and root cause\n\nDemo agent: a realistic analysis would trace the code path here.\n\n## 3. Options considered\n\n- A (chosen): smallest change in one file.\n- B: refactor the module (rejected: larger blast radius).\n\n## 4. Files to change\n\n| File | Why | What | Why minimal |\n|---|---|---|---|\n| DEMO_CHANGE.md | demo | one line | smallest possible |\n\n## 10. Validation plan\n\nRun the project checks listed in CLAUDE.md.\n\n## 11. QA TEST PLAN\n\n| ID | Steps | Expected | Priority |\n|---|---|---|---|\n| TC-01 | Open the page | It loads without errors | High |\n| TC-02 | Use the new behaviour | It works as described | High |\n| TC-03 | Check mobile width | Layout is intact | Medium |\n\n## 12. Open questions\n\nNone.\n\nSTAGE 1 STATUS: READY FOR APPROVAL\n"
+  },
+  "api/cache-the-product-list-for-60-seconds": {
+   "id": "api/cache-the-product-list-for-60-seconds",
+   "text": "# Cache the product list for 60 seconds\n\nStatus: IN REVIEW\n\n## 1. Task Summary\n\nCache the product list for 60 seconds\n\nAffected projects: api\nBranches: api = master\n\n## 2. Problem and root cause\n\nDemo agent: a realistic analysis would trace the code path here.\n\n## 3. Options considered\n\n- A (chosen): smallest change in one file.\n- B: refactor the module (rejected: larger blast radius).\n\n## 4. Files to change\n\n| File | Why | What | Why minimal |\n|---|---|---|---|\n| DEMO_CHANGE.md | demo | one line | smallest possible |\n\n## 10. Validation plan\n\nRun the project checks listed in CLAUDE.md.\n\n## 11. QA TEST PLAN\n\n| ID | Steps | Expected | Priority |\n|---|---|---|---|\n| TC-01 | Open the page | It loads without errors | High |\n| TC-02 | Use the new behaviour | It works as described | High |\n| TC-03 | Check mobile width | Layout is intact | Medium |\n\n## 12. Open questions\n\nNone.\n\nSTAGE 1 STATUS: READY FOR APPROVAL\n\n---\nApproved from the dashboard on 2026-12-09 09:31.\n\n## STAGE 2 - IMPLEMENTATION REPORT (2026-12-09)\n\n- Changed: `DEMO_CHANGE.md` (demo file, one line).\n- Checks: lint passed, build skipped (unattended).\n- Status set to IN REVIEW.\n"
+  },
+  "api/add-rate-limiting-to-the-health-endpoint": {
+   "id": "api/add-rate-limiting-to-the-health-endpoint",
+   "text": "# Add rate limiting to the health endpoint\n\nStatus: AWAITING APPROVAL\n\n## 1. Task Summary\n\nAdd rate limiting to the health endpoint\n\nAffected projects: api\n\n## 2. Problem and root cause\n\nDemo agent: a realistic analysis would trace the code path here.\n\n## 3. Options considered\n\n- A (chosen): smallest change in one file.\n- B: refactor the module (rejected: larger blast radius).\n\n## 4. Files to change\n\n| File | Why | What | Why minimal |\n|---|---|---|---|\n| DEMO_CHANGE.md | demo | one line | smallest possible |\n\n## 10. Validation plan\n\nRun the project checks listed in CLAUDE.md.\n\n## 11. QA TEST PLAN\n\n| ID | Steps | Expected | Priority |\n|---|---|---|---|\n| TC-01 | Open the page | It loads without errors | High |\n| TC-02 | Use the new behaviour | It works as described | High |\n| TC-03 | Check mobile width | Layout is intact | Medium |\n\n## 12. Open questions\n\nNone.\n\nSTAGE 1 STATUS: READY FOR APPROVAL\n"
+  },
+  "web/fix-layout-shift-in-the-site-header": {
+   "id": "web/fix-layout-shift-in-the-site-header",
+   "text": "# Fix layout shift in the site header\n\nStatus: IN REVIEW\n\n## 1. Task Summary\n\nFix layout shift in the site header\n\nAffected projects: web\nBranches: web = master\n\n## 2. Problem and root cause\n\nDemo agent: a realistic analysis would trace the code path here.\n\n## 3. Options considered\n\n- A (chosen): smallest change in one file.\n- B: refactor the module (rejected: larger blast radius).\n\n## 4. Files to change\n\n| File | Why | What | Why minimal |\n|---|---|---|---|\n| DEMO_CHANGE.md | demo | one line | smallest possible |\n\n## 10. Validation plan\n\nRun the project checks listed in CLAUDE.md.\n\n## 11. QA TEST PLAN\n\n| ID | Steps | Expected | Priority |\n|---|---|---|---|\n| TC-01 | Open the page | It loads without errors | High |\n| TC-02 | Use the new behaviour | It works as described | High |\n| TC-03 | Check mobile width | Layout is intact | Medium |\n\n## 12. Open questions\n\nNone.\n\nSTAGE 1 STATUS: READY FOR APPROVAL\n\n---\nApproved from the dashboard on 2026-12-09 09:31.\n\n## STAGE 2 - IMPLEMENTATION REPORT (2026-12-09)\n\n- Changed: `DEMO_CHANGE.md` (demo file, one line).\n- Checks: lint passed, build skipped (unattended).\n- Status set to IN REVIEW.\n\n## STAGE 3 - CODE REVIEW (round 1, 2026-12-09)\n\n| Requirement | Evidence | Result |\n|---|---|---|\n| R1 behaviour implemented | DEMO_CHANGE.md:3 | PASS |\n\nFindings ledger:\n\n| ID | Severity | Finding | State |\n|---|---|---|---|\n| F1 | Major | Edge case: empty input is not handled (DEMO_CHANGE.md:3) | OPEN |\n| F2 | Minor | Missing note about the new behaviour | OPEN |\n\n**Verdict: CHANGES REQUIRED**\n"
+  },
+  "web/add-a-promo-banner-to-the-home-page": {
+   "id": "web/add-a-promo-banner-to-the-home-page",
+   "text": "# Add a promo banner to the home page\n\nStatus: DONE\n\n## 1. Task Summary\n\nAdd a promo banner to the home page\n\nAffected projects: web\nBranches: web = master\n\n## 2. Problem and root cause\n\nDemo agent: a realistic analysis would trace the code path here.\n\n## 3. Options considered\n\n- A (chosen): smallest change in one file.\n- B: refactor the module (rejected: larger blast radius).\n\n## 4. Files to change\n\n| File | Why | What | Why minimal |\n|---|---|---|---|\n| DEMO_CHANGE.md | demo | one line | smallest possible |\n\n## 10. Validation plan\n\nRun the project checks listed in CLAUDE.md.\n\n## 11. QA TEST PLAN\n\n| ID | Steps | Expected | Priority |\n|---|---|---|---|\n| TC-01 | Open the page | It loads without errors | High |\n| TC-02 | Use the new behaviour | It works as described | High |\n| TC-03 | Check mobile width | Layout is intact | Medium |\n\n## 12. Open questions\n\nNone.\n\nSTAGE 1 STATUS: READY FOR APPROVAL\n\n---\nApproved from the dashboard on 2026-12-09 09:31.\n\n## STAGE 2 - IMPLEMENTATION REPORT (2026-12-09)\n\n- Changed: `DEMO_CHANGE.md` (demo file, one line).\n- Checks: lint passed, build skipped (unattended).\n- Status set to IN REVIEW.\n\n## STAGE 3 - CODE REVIEW (round 1, 2026-12-09)\n\n| Requirement | Evidence | Result |\n|---|---|---|\n| R1 behaviour implemented | DEMO_CHANGE.md:3 | PASS |\n\nFindings ledger:\n\n| ID | Severity | Finding | State |\n|---|---|---|---|\n| F1 | Major | Edge case: empty input is not handled (DEMO_CHANGE.md:3) | OPEN |\n| F2 | Minor | Missing note about the new behaviour | OPEN |\n\n**Verdict: CHANGES REQUIRED**\n\n## STAGE 2 - REWORK REPORT (2026-12-09)\n\n- Changed: `DEMO_CHANGE.md` (demo file, one line).\n- Checks: lint passed, build skipped (unattended).\n- Status set to IN REVIEW.\n\n## STAGE 3 - CODE REVIEW (round 2, 2026-12-09)\n\n| Requirement | Evidence | Result |\n|---|---|---|\n| R1 behaviour implemented | DEMO_CHANGE.md:3 | PASS |\n\nFindings ledger:\n\n| ID | Severity | Finding | State |\n|---|---|---|---|\n| F1 | Major | Edge case: empty input is not handled | FIXED |\n| F2 | Minor | Missing note | FIXED |\n\nNo new Critical issues.\n\n**Verdict: APPROVED FOR QA**\n\n## STAGE 3B - SEO REVIEW (2026-12-09)\n\n| Check | Result | Evidence |\n|---|---|---|\n| Canonical unchanged | PASS | layout.tsx:12 |\n| Robots / sitemap untouched | PASS | no diff |\n| Title and description present | PASS | page.tsx:8 |\n\nSEO VERDICT: SEO PASSED\n\n## STAGE 4 - QA RESULTS (run 1, 2026-12-09)\n\n| Case | Result | Note |\n|---|---|---|\n| TC-01 | PASS | desktop + mobile checked |\n| TC-02 | PASS | desktop + mobile checked |\n| TC-03 | PASS | desktop + mobile checked |\n\nPASS: 3 | FAIL: 0 | NOT RUN: 0 | MANUAL: 0\n\nQA VERDICT: QA PASSED\n\n---\nMarked DONE from the dashboard on 2026-12-09 09:31.\n"
+  }
+ }
+}

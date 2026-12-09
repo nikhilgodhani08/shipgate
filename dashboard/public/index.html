@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipGate</title>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --text:#1f2430; --muted:#6b7385; --line:#e3e7f0; --floor:#e9edf7; --floor2:#dde3f1;
+  --analyst:#7c5cff; --developer:#1d8cf8; --reviewer:#f08a3c; --qa:#17b890;
+  --amber:#f0a500; --red:#e0454b; --green:#17b26a; --blue:#1d8cf8; --purple:#7c5cff;
+  --shadow:0 2px 10px rgba(30,40,80,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151f; --card:#1b2030; --text:#e8ebf5; --muted:#9aa3b8; --line:#2b3248; --floor:#232a3f; --floor2:#2b3350; --shadow:0 2px 12px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0;font-weight:700}
+header .sub{color:var(--muted);font-size:12px}
+.conn{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.dot.on{background:var(--green)}
+.banner{background:#fff4d6;color:#7a5600;border-bottom:1px solid #f1d58a;padding:8px 20px;font-size:13px;display:none}
+.banner.show{display:block}
+.banner button{margin-left:10px;border:1px solid #c9a24a;background:#fff;color:#7a5600;border-radius:8px;padding:2px 10px;font-weight:700;cursor:pointer}
+.wfsw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:4px 12px 4px 5px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.wfsw .knob{width:30px;height:18px;border-radius:999px;background:var(--green);position:relative;flex:none;transition:background .15s}
+.wfsw .knob::after{content:"";position:absolute;top:2px;left:14px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.wfsw:not(.on){border-color:#e0a000;background:#fff4d6;color:#7a5600}
+.wfsw:not(.on) .knob{background:#b9b2a0}.wfsw:not(.on) .knob::after{left:2px}
+@media (prefers-color-scheme: dark){.wfsw:not(.on){background:#3a2f12;color:#f3d795}}
+@media (prefers-color-scheme: dark){.banner{background:#3a2f12;color:#f3d795;border-color:#5c4a1c}}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px}
+.view[hidden]{display:none}
+.view{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+aside .card{padding:12px}
+aside h2,.sec-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 4px 10px;font-weight:700}
+.task{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;margin-bottom:6px;color:inherit}
+.task:hover{background:var(--bg)}
+.task.sel{border-color:var(--blue);background:var(--bg)}
+.task .t{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task .m{display:flex;gap:6px;align-items:center;margin-top:5px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.s-AWAITING{background:var(--amber)} .s-APPROVED{background:var(--blue)} .s-REVIEW{background:var(--purple)} .s-DONE{background:var(--green)} .s-REJECTED{background:var(--red)} .s-UNKNOWN{background:#8a93a6} .s-HOLD{background:#64748b}
+#asks{position:sticky;top:0;z-index:30}
+.askbox{background:#fff7e0;border-bottom:3px solid var(--amber);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.askbox .aq{flex:1 1 360px;min-width:240px}
+.askbox .aq b{display:block;font-size:12px;color:#8a5a00;text-transform:uppercase;letter-spacing:.04em}
+.askbox .aq a{color:inherit;text-decoration:underline;cursor:pointer}
+.askbox input{flex:1 1 220px;min-width:160px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#222}
+.askbox .aerr{width:100%;color:var(--red);font-size:12px}
+.tc-ask{color:#8a5a00;font-weight:700}
+.permback{position:fixed;inset:0;z-index:60;background:rgba(10,14,28,.55);display:grid;place-items:center;padding:16px}
+.permbox{width:min(640px,100%);background:var(--card);color:var(--text);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px 22px}
+.permbox .ph{font-size:12px;font-weight:700;color:#b36b00;text-transform:uppercase;letter-spacing:.05em}
+.permbox .ph a{color:inherit;text-decoration:underline;cursor:pointer}
+.permbox .pt{font-size:17px;font-weight:700;margin:6px 0 10px}
+.permbox pre.pcmd{margin:0;padding:12px 14px;border-radius:10px;background:#12151f;color:#e8ebf5;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto}
+.permbox .pwhy{margin:10px 0 0;color:var(--muted);font-size:13px}
+.permbox .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.permbox .pbtns .sp{flex:1}
+.permbox .aerr{color:var(--red);font-size:12px;margin-top:8px}
+.empty{color:var(--muted);padding:10px 6px;font-size:13px}
+main{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ---------- scene ---------- */
+.scene-wrap{overflow-x:auto}
+.scene{position:relative;height:390px;min-width:860px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(124,92,255,.07),rgba(29,140,248,.05) 60%,transparent)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:108px;background:var(--floor);border-top:2px solid var(--floor2)}
+.floor::after{content:"";position:absolute;left:3%;right:3%;top:52px;border-top:3px dashed var(--floor2)}
+.station{position:absolute;bottom:100px;width:190px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.slabel{display:flex;flex-direction:column;align-items:center;font-size:12px;margin-bottom:6px}
+.slabel b{font-size:13px;padding:2px 12px;border-radius:999px;color:#fff}
+.slabel small{color:var(--muted);margin-top:2px}
+.bubble{position:relative;min-height:38px;max-width:178px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  font-size:11.5px;text-align:center;color:var(--muted);box-shadow:var(--shadow);margin-bottom:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.station.busy .bubble{color:var(--text);border-color:var(--rc)}
+.station.busy .bubble::after{border-color:var(--rc)}
+.char{width:104px;height:116px;position:relative;z-index:1;animation:bob 3.4s ease-in-out infinite}
+.station.busy .char{animation:work .5s ease-in-out infinite}
+.char svg,.desk svg{display:block;width:100%;height:100%;overflow:visible}
+.desk{width:150px;height:44px;margin-top:-34px;position:relative;z-index:2}
+.station.busy .desk svg{filter:drop-shadow(0 0 7px var(--rc))}
+.arm{transform-box:fill-box;transform-origin:50% 0}
+.station.busy .arm-l{animation:type .26s ease-in-out infinite alternate}
+.station.busy .arm-r{animation:type .26s ease-in-out .13s infinite alternate}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.mouth-open{display:none}
+.station.busy .mouth-open{display:inline}
+.station.busy .mouth-smile{display:none}
+.zz{position:absolute;right:-6px;top:-2px;font-size:13px;color:var(--muted);animation:zz 2.4s ease-in-out infinite}
+.station.busy .zz{display:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes work{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes type{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes zz{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:.9;transform:translateY(-5px)}}
+
+.gate{position:absolute;bottom:24px;width:70px;height:96px;transform:translateX(-50%);z-index:3}
+.gate svg{width:100%;height:100%;overflow:visible}
+.gate .arm-bar{transform-box:fill-box;transform-origin:0 50%;transition:transform .8s ease}
+.gate.open .arm-bar{transform:rotate(-75deg)}
+.gate.waiting svg{animation:pulse 1.4s ease-in-out infinite}
+.gate-label{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(240,165,0,0))}50%{filter:drop-shadow(0 0 9px rgba(240,165,0,.95))}}
+.gate-actions{position:absolute;z-index:6;display:none;gap:6px;transform:translateX(-50%);background:var(--card);border:1px solid var(--amber);border-radius:12px;padding:8px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;width:150px}
+.gate-actions.show{display:flex}
+.gate-actions small{text-align:center;color:var(--muted);font-size:11px}
+
+.flagpost{position:absolute;bottom:100px;width:70px;transform:translateX(-50%);text-align:center;z-index:2}
+.flagpost svg{width:60px;height:110px;overflow:visible}
+.flagpost .cap{font-size:11px;font-weight:700;color:var(--muted)}
+.flagpost.party .cap{color:var(--green)}
+.confetti{position:absolute;left:50%;top:-6px;pointer-events:none}
+.confetti i{position:absolute;font-style:normal;font-size:16px;opacity:0}
+.party .confetti i{animation:pop 1.6s ease-out infinite}
+.party .confetti i:nth-child(2){animation-delay:.3s;left:-18px}
+.party .confetti i:nth-child(3){animation-delay:.6s;left:16px}
+@keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-56px) scale(1.15) rotate(25deg)}}
+
+.courier{position:absolute;bottom:8px;width:76px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;transition:left 1.5s cubic-bezier(.55,0,.25,1)}
+.courier .tag{max-width:150px;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--shadow)}
+.courier .stamp{font-size:11px;font-weight:700;border-radius:6px;padding:0 7px;color:#fff;margin-top:-2px}
+.courier svg{width:52px;height:68px;overflow:visible}
+.courier .leg{transform-box:fill-box;transform-origin:50% 0}
+.courier.walking .leg-l{animation:step .22s linear infinite alternate}
+.courier.walking .leg-r{animation:step .22s linear .11s infinite alternate-reverse}
+.courier.walking svg{animation:hop .22s ease-in-out infinite}
+@keyframes step{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.courier.hidden{display:none}
+
+/* ---------- task panel ---------- */
+.panel{padding:16px 18px}
+.panel-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.panel h2{margin:0;font-size:18px}
+.panel .meta{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;font-weight:600}
+.btn:hover{background:var(--bg)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.08);background:var(--green)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger:hover{filter:brightness(1.08);background:var(--red)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.task:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:13px}
+.hint code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text)}
+.steps{display:flex;gap:0;margin-top:16px;flex-wrap:wrap}
+.step{flex:1;min-width:92px;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:26px}
+.step::before{content:"";position:absolute;top:8px;left:0;right:0;height:3px;background:var(--line)}
+.step:first-child::before{left:50%}.step:last-child::before{right:50%}
+.step i{position:absolute;top:1px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;background:var(--card);border:3px solid var(--line);z-index:1}
+.step.done{color:var(--text)} .step.done::before{background:var(--green)} .step.done i{background:var(--green);border-color:var(--green)}
+.step.cur{color:var(--text);font-weight:700} .step.cur i{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 4px rgba(29,140,248,.2)}
+.step.fail{color:var(--red);font-weight:700} .step.fail i{border-color:var(--red);background:var(--red)}
+.qabox{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* ---------- agents ---------- */
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+@media (max-width:1100px){.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.agent{padding:12px 14px;border-top:4px solid var(--rc)}
+.agent .nm{display:flex;align-items:center;gap:8px;font-weight:700}
+.agent .live{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)}
+.agent.busy .live{color:var(--rc)}
+.agent .big{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px}
+.agent .big small{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.agent .last{margin-top:6px;font-size:12px;color:var(--muted);min-height:34px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tools .chip b{color:var(--text)}
+
+.feed{padding:14px 16px}
+.feed ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.feed li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px;align-items:baseline}
+.feed li:last-child{border:0}
+.feed time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:1px 7px;text-transform:uppercase;white-space:nowrap}
+.feed .sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.feed .pj{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,14,25,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.show{display:flex}
+.dialog{background:var(--card);border-radius:16px;max-width:900px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.dialog header{position:static;border-radius:16px 16px 0 0}
+.dialog .body{padding:14px 22px 22px;overflow:auto}
+.dialog.small{max-width:520px}
+.mdl-h{margin:18px 0 8px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mdl-h small{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;margin-top:2px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.presets .btn{padding:5px 10px;font-size:12.5px}
+.mrow{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin:7px 0}
+.mrow b{font-size:13.5px}.mrow .mc{display:flex;gap:6px}
+.mrow select,.mrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;padding:7px 9px;font:inherit;font-size:13.5px}
+.mrow input[hidden]{display:none}
+.chat{padding:14px 16px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.dmain{overflow:hidden;min-width:0}
+.tabbar{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--card)}
+.tabbar button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tabbar button:hover{color:var(--text)}
+.tabbar button.on{color:var(--text);border-bottom-color:#2f6df6}
+.tabbar .tb{font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--muted);min-width:20px;text-align:center}
+.tabbar .tb:empty{display:none}
+.tabbar .tb.live{background:#2f6df6;border-color:#2f6df6;color:#fff}
+.dpane{padding:16px 18px;min-width:0}
+.dpane[hidden]{display:none}
+.dpane.chat{padding:14px 18px 16px}
+.ptool{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--muted);font-size:12.5px}
+.ptool .sp{margin-left:auto}
+.reader-inline{max-height:72vh;overflow:auto;font-size:15px;line-height:1.65;padding-right:8px}
+.reader-inline table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}.reader-inline th,.reader-inline td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.reader-inline pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.dside{display:flex;flex-direction:column;gap:16px;position:sticky;top:78px;min-width:0}
+.sidecard{padding:14px 16px}
+.sidecard .sec-title{margin-bottom:10px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border:0;padding-bottom:0}
+.srow .dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:var(--rc)}
+.srow.busy .dot{animation:wfpulse 1.2s ease-in-out infinite;box-shadow:0 0 0 4px color-mix(in srgb,var(--rc) 25%,transparent)}
+@keyframes wfpulse{50%{transform:scale(1.25)}}
+.srow .st{flex:1;min-width:0}
+.srow .nm{display:flex;gap:8px;font-weight:700;font-size:13.5px;align-items:center}
+.srow .mtag{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.srow .nm small{margin-left:auto;font-weight:700;font-size:11px;color:var(--muted)}
+.srow.busy .nm small{color:var(--rc)}
+.srow .ls{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;min-width:0;word-break:break-word;font-weight:600}
+.panel{padding:18px 22px}
+.panel h2{font-size:20px;line-height:1.3}
+.panel-top .btns{align-self:flex-start}
+.steps{margin-top:18px}
+@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}.dside{position:static}}
+@media(max-width:600px){.dpane{padding:14px}.panel{padding:14px 14px}.tabbar button{padding:9px 11px}}
+.chat .chead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat .chead small{color:var(--muted);font-size:12px}
+.chat .chead .sp{margin-left:auto;display:flex;gap:6px}
+.chat .msgs{max-height:min(62vh,600px);overflow:auto;margin:12px 0 10px;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.chat .msgs:empty{display:none}
+.chat .m{max-width:min(860px,92%);padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;word-wrap:break-word}
+.chat .m.u{align-self:flex-end;background:#2f6df6;color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
+.chat .m.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat .m.a.err{border-color:var(--red);color:var(--red)}
+.chat .m.a p{margin:6px 0}.chat .m.a p:first-child{margin-top:0}.chat .m.a p:last-child{margin-bottom:0}
+.chat .m.a ul,.chat .m.a ol{margin:6px 0;padding-left:20px}
+.chat .m.a code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12.5px}
+.chat .m.a h1,.chat .m.a h2,.chat .m.a h3,.chat .m.a h4{font-size:14px;margin:10px 0 4px}
+.chat .m.a table{border-collapse:collapse;display:block;overflow:auto;margin:6px 0}.chat .m.a th,.chat .m.a td{border:1px solid var(--line);padding:4px 8px}
+.chat .m .meta{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--muted);font-size:11.5px;flex-wrap:wrap}
+.chat .m .meta button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}
+.chat .m .meta button:hover{border-color:#2f6df6}
+.chat .think{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.chat .think i{width:14px;height:14px;border:2px solid var(--line);border-top-color:#2f6df6;border-radius:50%;animation:wfspin .8s linear infinite}
+@keyframes wfspin{to{transform:rotate(360deg)}}
+.chat .ask{display:flex;gap:8px;align-items:flex-end}
+.chat .ask textarea{min-height:44px;max-height:180px;flex:1;resize:vertical;font-size:14px}
+.chat .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chat .chips button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.chat .chips button:hover{border-color:#2f6df6}
+#docModal{padding:12px}
+.dialog.reader{max-width:1180px;height:94vh;max-height:94vh}
+.dialog.reader.full{max-width:none;width:100%;height:100%;max-height:100%;border-radius:10px}
+.dialog.reader .body{flex:1;padding:18px 34px 40px;font-size:var(--rf,16px);line-height:1.65}
+.dialog.reader .md h1{font-size:1.5em}.dialog.reader .md h2{font-size:1.25em}.dialog.reader .md h3{font-size:1.08em}.dialog.reader .md h4{font-size:1em}
+.dialog.reader .md code{font-size:.85em}
+.dialog.reader .md table{border-collapse:collapse;display:block;overflow:auto;max-width:100%;margin:10px 0}
+.dialog.reader .md th,.dialog.reader .md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.dialog.reader .md pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.dialog.reader header .btn{padding:5px 10px}
+@media(max-width:700px){.dialog.reader .body{padding:14px 16px 30px}}
+textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px;font:inherit;resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.err{color:var(--red);font-size:12.5px;margin-top:6px;min-height:18px}
+.md h1{font-size:22px;margin:8px 0}.md h2{font-size:18px;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}.md h3{font-size:15px;margin:16px 0 6px}.md h4{font-size:14px}
+.md p{margin:8px 0}.md ul,.md ol{margin:8px 0;padding-left:22px}
+.md code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12.5px}
+.md pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto}.md pre code{border:0;padding:0}
+.md table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px;display:block;overflow:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.md th{background:var(--bg)}
+.md hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;border-radius:12px;padding:11px 16px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast.bad{background:var(--red)}
+.toast button{background:#fff;color:#1f2430;border:0;border-radius:8px;padding:4px 10px;font-weight:700}
+
+.field{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:8px 10px;font:inherit}
+select.field{margin-bottom:8px}
+#newText{min-height:78px;margin-bottom:8px}
+.opt{display:flex;gap:8px;align-items:flex-start;margin:6px 4px;font-size:13px;cursor:pointer}
+.opt input{margin-top:3px}
+aside .card + .card{margin-top:12px}
+.runbar{padding:12px 16px;border-left:5px solid var(--blue)}
+.runbar .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.runbar .top b{font-size:14px}
+.spin{width:12px;height:12px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.runbar pre{margin:8px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:112px;overflow:auto;color:var(--muted)}
+.runinfo{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px}
+.runinfo.bad{border-color:var(--red)}
+.runinfo .rt{color:var(--muted);margin-top:4px;word-break:break-word}
+.badge-run{color:var(--blue);font-weight:700}
+.projpick{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.projpick label{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13px;background:var(--bg)}
+.projpick label.on{border-color:var(--blue);background:var(--card)}
+.projpick label .pri{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.04em}
+.projhint{display:block;color:var(--muted);font-size:11.5px;margin:0 0 8px}
+.meter{margin:2px 0 10px}
+.meter .mt{display:flex;justify-content:space-between;font-size:12px;gap:8px}
+.meter .mt b{font-size:13px}
+.meter .bar{height:8px;border-radius:5px;background:var(--line);margin-top:4px;overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:5px;background:var(--green,#17b26a)}
+.meter .bar i.mid{background:#f0a500}
+.meter .bar i.low{background:var(--red)}
+.meter small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+.ustat{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-top:1px dashed var(--line)}
+.ustat span:first-child{color:var(--muted)}
+.pipe{display:flex;gap:3px;margin-top:6px}
+.pipe i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.pipe i.done{background:var(--green,#17b26a)}
+.pipe i.cur{background:var(--blue)}
+.pipe i.run{background:var(--blue);animation:pp 1s infinite alternate}
+.pipe i.wait{background:#f0a500}
+.pipe i.fail{background:var(--red)}
+@keyframes pp{to{opacity:.35}}
+.task .now{margin-top:5px;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task .now b{color:var(--text)}
+.stagebar{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.stagebar small{display:block;color:var(--muted);margin-bottom:7px;font-size:12px}
+.stagebar .row{display:flex;gap:8px;flex-wrap:wrap}
+.runbar+.runbar{margin-top:10px}
+/* ---------- header actions ---------- */
+header .brand{display:flex;align-items:center;gap:12px;min-width:0}
+header .hact{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbtn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:5px 12px;font-weight:600;font-size:12.5px}
+.pbtn:hover{background:var(--bg)}
+.pbtn i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+.pbtn i.mid{background:var(--amber)} .pbtn i.low{background:var(--red)} .pbtn i.none{background:#8a93a6}
+.pbtn .spin{width:10px;height:10px;border-width:2px}
+header .conn{margin-left:6px}
+/* ---------- board ---------- */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 16px;border:1px solid var(--line);border-left:5px solid var(--tc);border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:inherit}
+.tile:hover{background:var(--bg)}
+.tile.on{outline:2px solid var(--tc);outline-offset:1px}
+.tile b{font-size:28px;line-height:1.1}
+.tile span{font-size:12px;color:var(--muted);font-weight:600}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar .search{flex:1 1 240px;min-width:200px;position:relative}
+.toolbar .search input{width:100%;padding:9px 12px 9px 34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.toolbar .search::before{content:"\1F50D";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6}
+.toolbar select{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 13px;font-weight:600;font-size:13px}
+.tab:hover{background:var(--bg)}
+.tab.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.tab b{font-weight:700;opacity:.7;margin-left:4px}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;margin-left:auto}
+.gsec{display:flex;flex-direction:column;gap:10px}
+.ghead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px}
+.ghead h3{margin:0;font-size:14px}
+.ghead .gprog{flex:0 0 170px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;gap:1px}
+.ghead .gprog i{display:block;height:100%}
+.ghead .gcnt{font-size:12.5px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap}
+.ghead .gcnt b{font-weight:700}
+.ghead .gcnt .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.ghead small{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;gap:7px;text-align:left;padding:13px 14px 12px;border:1px solid var(--line);border-left:5px solid var(--bc,var(--line));border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:inherit;min-width:0;transition:transform .12s,box-shadow .12s}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,40,80,.16)}
+.tcard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tcard.b-needs{--bc:var(--amber)} .tcard.b-working{--bc:var(--blue)} .tcard.b-done{--bc:var(--green);opacity:.88} .tcard.b-rejected{--bc:var(--red)} .tcard.b-hold{--bc:#8a93a6;opacity:.92} .tc-hold{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+.tcw{position:relative;display:flex;min-width:0}.tcw>.tcard{flex:1}.tcw .tc-top{padding-right:30px}
+.kebab{position:absolute;top:7px;right:7px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.kebab:hover,.kebab[aria-expanded=true]{background:var(--line);color:var(--ink,inherit)}.kebab:focus-visible{outline:2px solid var(--blue)}
+#tmenu{position:fixed;z-index:60;min-width:210px;max-width:260px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 12px 32px rgba(20,30,60,.24);display:none}
+#tmenu.show{display:block}#tmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#tmenu button:hover,#tmenu button:focus-visible{background:var(--line);outline:0}#tmenu button.dng{color:var(--red)}#tmenu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}#tmenu .nt{font-size:12px;color:var(--muted);padding:6px 10px}
+.stash{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;flex-wrap:wrap}.stash b{flex:1;min-width:180px}.stash small{color:var(--muted)}
+.tc-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tc-age{margin-left:auto;font-size:11px;color:var(--muted)}
+.tc-title{font-weight:700;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.tc-group{font-size:11.5px;color:var(--muted)}
+.tc-stage{font-size:12px;color:var(--muted);min-height:18px;display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tc-stage b{color:var(--text)}
+.tc-stage.cta{color:#9a6a00;font-weight:700}
+@media (prefers-color-scheme: dark){.tc-stage.cta{color:#f3c862}}
+.tc-foot{display:flex;gap:12px;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px;margin-top:2px}
+.tc-foot span:last-child{margin-left:auto}
+.crumbs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crumbs .path{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs .nav{margin-left:auto;display:flex;gap:6px}
+.more{align-self:center}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* ---------- git view ---------- */
+.pbtn.dirty,.btn.dirty{border-color:var(--amber)}
+.chip.warn{background:color-mix(in srgb,var(--amber) 22%,var(--bg));color:var(--text);font-size:10.5px}
+.chip.br{background:color-mix(in srgb,var(--blue) 10%,var(--bg));color:var(--text);font-family:ui-monospace,Consolas,monospace;font-size:10.5px}
+.gv{display:flex;flex-direction:column;gap:10px;min-width:0;font-size:13px}
+.gv-proj{display:flex;gap:6px;flex-wrap:wrap}
+.gv-proj button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.gv-proj button small{font-weight:600;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.gv-proj button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.gv-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gv-branch{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.gv-branch select{font:inherit;font-family:ui-monospace,Consolas,monospace;font-weight:700;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);max-width:260px}
+.gv-up,.gv-last{color:var(--muted);font-size:12px}
+.gv-last{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-sp{flex:1}
+.gv-warn{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 50%,var(--line));font-size:12.5px}
+.gv-hint{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 8%,var(--card));border:1px dashed var(--line);font-size:12.5px}
+.gv-new{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gv-new input{flex:1 1 240px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-family:ui-monospace,Consolas,monospace;background:var(--card);color:var(--text)}
+.gv-new small{color:var(--muted)}
+.gv-err{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red);white-space:pre-wrap;font-size:12.5px;max-height:140px;overflow:auto}
+.gv-link{border:0;background:none;color:var(--blue);font:inherit;font-weight:700;cursor:pointer;padding:0}
+.gv-views{display:flex;gap:6px}
+.gv-views button,.gv-modes button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.gv-views button.on,.gv-modes button.on{color:var(--text);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.gv-grid{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;height:clamp(460px,70vh,980px)}
+@media(max-width:900px){.gv-grid{grid-template-columns:1fr}}
+.gv-files{border:1px solid var(--line);border-radius:12px;overflow:auto;min-height:0;background:var(--card)}
+.gv-sec{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--bg);position:sticky;top:0;z-index:1}
+.gv-sec span{flex:1}
+.gv-sec .gv-link{font-size:11px;text-transform:none}
+.gv-file{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;border-top:1px solid var(--line)}
+.gv-file:hover{background:var(--bg)}
+.gv-file.on{background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.gv-file .gp{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.gv-file .gp b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-file .gp small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.gst{font-style:normal;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:700 11px/1 ui-monospace,Consolas,monospace;color:#fff;background:#8a93a6;flex:none}
+.gs-M{background:#e0a010}.gs-A,.gs-N{background:#2fb36a}.gs-D{background:#e0454b}.gs-R,.gs-C{background:#7c5cff}.gs-U{background:#c0262d}
+.gv-mini{border:1px solid var(--line);background:var(--card);color:var(--text);width:24px;height:24px;border-radius:6px;font-weight:700;cursor:pointer;flex:none;line-height:1}
+.gv-mini:hover{background:var(--bg)}
+.gv-lock{flex:none;font-size:12px}
+.gv-ns{display:flex;gap:6px;font:600 11px ui-monospace,Consolas,monospace}.gv-ns .pl{color:#2fb36a;font-style:normal}.gv-ns .mi{color:#e0454b;font-style:normal}
+.gv-diffwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;min-width:0;min-height:0}
+.gv-dh{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.gv-dp{flex:1;min-width:0;font:600 12px ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-diff{overflow:auto;flex:1;min-height:0;font:var(--gvfs,13px)/1.55 ui-monospace,Consolas,monospace}
+.gv-tools{display:inline-flex;gap:4px;align-items:center}
+.gv-tools button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:7px;padding:2px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.gv-tools button.on{border-color:var(--blue);color:var(--blue)}
+.gv.wrap .dl{min-width:0}.gv.wrap .dl .c{white-space:pre-wrap;word-break:break-all}
+.dl mark{background:rgba(248,81,73,.38);color:inherit;border-radius:3px;padding:0 1px}.dl.a mark{background:rgba(46,160,67,.42)}
+.gv.full{position:fixed;inset:0;z-index:70;background:var(--card);padding:14px 20px;overflow:auto;border-radius:0}
+.gv.full .gv-grid{height:calc(100vh - 360px);min-height:360px}
+.gv-chat{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.gv-chat .gv-ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gv-chat .gv-ch small{color:var(--muted)}.gv-chat .gv-ch code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.gv-chat .msgs{max-height:340px;margin:0}
+.gv-chat .m .ref{display:block;font:600 11px ui-monospace,Consolas,monospace;opacity:.85;margin-bottom:3px}
+.gv-chat .ask textarea{min-height:40px}
+.gv-empty{padding:26px 16px;text-align:center;color:var(--muted)}
+.gv-empty.bad{color:var(--red)}.gv-empty.ok{color:#2fb36a}
+.dl{display:flex;min-width:max-content}
+.dl .n{flex:none;width:44px;padding:0 6px;text-align:right;color:var(--muted);user-select:none;opacity:.8;border-right:1px solid var(--line)}
+.dl .s{flex:none;width:18px;text-align:center;user-select:none}
+.dl .c{white-space:pre;padding-right:16px}
+.dl.a{background:rgba(46,160,67,.16)}.dl.d{background:rgba(248,81,73,.16)}
+.dl.a .s{color:#2fb36a}.dl.d .s{color:#e0454b}
+.dl.h{background:color-mix(in srgb,var(--blue) 10%,var(--bg));color:var(--muted)}.dl.h .c{padding:2px 10px}
+.dl.m{color:var(--muted);font-style:italic}.dl.m .c{padding:2px 10px}
+.gv-commits{font-size:12px;color:var(--muted)}.gv-commits code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.gv-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gv-stash{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gv-stash input{width:200px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--text)}
+.gv-commit{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.gv-commit textarea{flex:1 1 320px;resize:vertical;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}
+.gv-cb{display:flex;flex-direction:column;gap:6px;justify-content:flex-start}
+.dialog.gitwin{max-width:1240px;height:94vh;max-height:94vh}
+.dialog.gitwin .body{flex:1;overflow:auto}
+
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" id="brand" href="#/" title="Back to all tickets" style="text-decoration:none;color:inherit;cursor:pointer">
+    <div>
+      <h1 id="brandName">ShipGate</h1>
+      <div class="sub">Scope &rarr; Approval &rarr; Develop &rarr; Review &rarr; QA</div>
+    </div>
+  </a>
+  <div class="hact">
+    <button class="pbtn" id="runChip" style="display:none" title="Jobs running now"><span class="spin"></span><span id="runChipTxt"></span></button>
+    <button class="pbtn" id="usageBtn" title="Usage and plan limits"><i class="none" id="usageDot"></i><span id="usageTxt">Usage</span></button>
+    <button class="wfsw on" id="wfSwitch" role="switch" aria-checked="true" title="Workflow ON: Claude Code follows scope, approval, review, QA. Click to switch OFF and chat or edit freely in Claude Code."><span class="knob"></span><span id="wfSwTxt">Workflow ON</span></button>
+    <button class="wfsw on" id="secSwitch" role="switch" aria-checked="true" title="Security rules ON: agents never read .env / key files. Click to switch them OFF for a limited time."><span class="knob"></span><span id="secSwTxt">Security ON</span></button>
+    <button class="btn" id="gitBtn" title="Git: branches, changed files, commit, push, stash"><span id="gitTxt">Git</span></button>
+    <button class="btn" id="autoBtn">Settings</button>
+    <button class="btn primary" id="newBtn">+ New task</button>
+    <div class="conn"><span class="dot" id="dot"></span><span id="connText">connecting&hellip;</span></div>
+  </div>
+</header>
+<div id="asks"></div>
+<div class="banner" id="paused">Workflow is <b>paused</b> (<code>.workflow-off</code> exists). Claude Code now works directly: no scope, no approval, no scope docs are written. Secrets stay protected. <button id="wfResume">Turn workflow ON</button></div>
+<div class="banner" id="noclaude">Claude CLI was not found, so automatic runs can't start. Put the full path to it in <code>claudeCommand</code> inside <code>.shipgate/config.json</code> in your workspace, then restart the dashboard.</div>
+<div class="wrap">
+  <div class="card runbar" id="runbar" style="display:none"></div>
+
+  <section class="view" id="boardView">
+    <div class="tiles" id="tiles"></div>
+    <div class="toolbar">
+      <div class="search"><input id="q" type="search" placeholder="Search tickets (title, folder, project)…  press /" autocomplete="off"></div>
+      <select id="fProject" aria-label="Project"></select>
+      <label class="tgl"><input type="checkbox" id="fGroup"> Group by folder</label>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="board"></div>
+  </section>
+
+  <section class="view" id="detailView" hidden>
+    <div class="crumbs">
+      <button class="btn" id="backBtn">&larr; All tickets</button>
+      <span class="path" id="crumbPath"></span>
+      <button class="btn" id="discussBtn" title="Jump to the Q&amp;A chat" style="margin-left:auto">Discuss</button><span class="nav" style="margin-left:0"><button class="btn" id="prevBtn" title="Previous ticket">&lsaquo;</button><button class="btn" id="nextBtn" title="Next ticket">&rsaquo;</button></span>
+    </div>
+    <section class="card panel" id="panel"></section>
+    <div class="dgrid">
+      <div class="dmain card">
+        <div class="tabbar" id="dtabs" role="tablist">
+          <button role="tab" data-dtab="chat">Discuss<span class="tb" id="tbChat"></span></button>
+          <button role="tab" data-dtab="scope">Scope</button>
+          <button role="tab" data-dtab="agents">Agents<span class="tb live" id="tbAgents"></span></button>
+          <button role="tab" data-dtab="changes">Changes<span class="tb" id="tbChanges"></span></button>
+          <button role="tab" data-dtab="feed">Activity<span class="tb" id="tbFeed"></span></button>
+        </div>
+        <div class="dpane chat" id="pane-chat">
+          <div class="chead"><small>Ask questions about the scope, the code, the review or QA result. Read-only: nothing is changed.</small>
+            <span class="sp"><button class="btn" id="chatClear" title="Delete this conversation">Clear chat</button></span></div>
+          <div class="hint" id="chatOld" hidden style="border-color:var(--red);color:var(--red);margin:0 0 10px"><b>Restart needed.</b> This dashboard server is an old version, so Discuss cannot answer. Close the dashboard window (or press Ctrl+C in it), start it again, then refresh this page.</div>
+          <div class="msgs" id="chatMsgs"></div>
+          <div class="ask"><textarea id="chatIn" placeholder="Ask anything about this ticket...  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn primary" id="chatSend">Ask</button><button class="btn" id="chatStop" hidden>Stop</button></div>
+          <div class="chips" id="chatChips"></div>
+        </div>
+        <div class="dpane" id="pane-scope" hidden>
+          <div class="ptool"><span id="scopeFile"></span><span class="sp"><button class="btn" id="scopePop">Open in large window</button></span></div>
+          <div class="md reader-inline" id="scopeBody"><p>Loading...</p></div>
+        </div>
+        <div class="dpane" id="pane-agents" hidden>
+          <div class="scene-wrap"><div class="scene" id="scene" aria-label="Pipeline scene showing which agent is working"></div></div>
+          <section class="agents" id="agents"></section>
+        </div>
+        <div class="dpane" id="pane-changes" hidden><div id="changesBody"></div></div>
+        <div class="dpane" id="pane-feed" hidden>
+          <ul id="feed"></ul>
+        </div>
+      </div>
+      <aside class="dside">
+        <div class="card sidecard"><div class="sec-title">Team</div><div id="sideAgents"></div></div>
+        <div class="card sidecard"><div class="sec-title">Ticket details</div><dl class="kv" id="sideInfo"></dl></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="newModal" role="dialog" aria-modal="true" aria-label="New task">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">New task</h1><button class="btn" style="margin-left:auto" data-close>Close</button></header>
+    <div class="body">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Projects</div>
+      <div class="projpick" id="newProject" role="group" aria-label="Projects"></div>
+      <small class="projhint" id="projHint"></small>
+      <div style="margin:6px 0 10px"><button class="btn" id="addProjBtn" type="button">+ Add project</button></div>
+      <textarea class="field" id="newText" style="min-height:150px" placeholder="Describe the task. The Analyst will write the scope for you to approve."></textarea>
+      <div class="err" id="newErr"></div>
+      <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="newGo">Start Analyst</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="welcomeModal" role="dialog" aria-modal="true" aria-label="Welcome">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Welcome to <span class="brandWord">ShipGate</span></h1></header>
+    <div class="body" style="text-align:center">
+      <p style="font-size:14px;margin:4px 0 14px">Every change goes through <b>scope, approve, develop, review, QA</b>, and nothing starts until you click.</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 16px">Step 1 of 2: choose the folder of the project you want to work on.</p>
+      <button class="btn primary" id="wcBrowse" style="font-size:15px;padding:12px 22px">Choose project folder…</button>
+      <div class="err" id="wcErr" style="margin-top:10px"></div>
+      <div style="margin-top:12px"><a href="#" id="wcPaste" style="font-size:12px;color:var(--muted)">I'd rather paste a path</a></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="projModal" role="dialog" aria-modal="true" aria-label="Add project">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Projects</h1><button class="btn" style="margin-left:auto" data-close>Close</button></header>
+    <div class="body">
+      <div id="projList" style="margin-bottom:12px;font-size:13px"></div>
+      <div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Add a project</div>
+      <button class="btn primary" id="apQuick" type="button" style="width:100%;padding:10px;margin-bottom:8px">Choose project folder…</button>
+      <details id="apAdv"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Paste a path or change options</summary>
+      <small class="projhint">Paste the full path of the project folder (it can be anywhere on this computer).</small>
+      <div style="display:flex;gap:8px;margin:6px 0"><input class="field" id="apPath" list="apFolders" placeholder="C:\work\my-project" style="min-height:0;height:36px;flex:1"><button class="btn" id="apBrowse" type="button">Browse…</button><button class="btn" id="apCheck" type="button">Check</button></div>
+      <datalist id="apFolders"></datalist>
+      <div id="apInfo" style="font-size:12.5px;margin:4px 0 8px"></div>
+      <label style="display:block;font-size:12px;margin-top:6px">Name in ShipGate</label>
+      <input class="field" id="apName" placeholder="filled in after the check" style="min-height:0;height:36px">
+      <label style="display:block;font-size:12px;margin-top:6px">Type (preset)</label>
+      <select class="field" id="apPreset" style="min-height:0;height:36px"></select>
+      <label style="display:block;font-size:12px;margin-top:6px">QA</label>
+      <select class="field" id="apQa" style="min-height:0;height:36px">
+        <option value="">Use the preset default</option><option value="browser">Real browser (agent tests it)</option><option value="manual">By hand (checklist for me)</option><option value="none">No QA stage</option>
+      </select>
+      <label style="display:block;font-size:13px;margin-top:8px"><input type="checkbox" id="apSeo"> Turn on the SEO check</label>
+      <div class="err" id="apErr"></div>
+      <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" id="apGo" disabled>Add project</button></div>
+      </details>
+    </div>
+  </div>
+</div>
+<div class="modal" id="usageModal" role="dialog" aria-modal="true" aria-label="Usage">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Usage</h1><button class="btn" style="margin-left:auto" data-close>Close</button></header>
+    <div class="body"><div id="usage"></div></div>
+  </div>
+</div>
+<div class="modal" id="autoModal" role="dialog" aria-modal="true" aria-label="Automation">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Settings</h1><button class="btn" style="margin-left:auto" data-close>Close</button></header>
+    <div class="body">
+      <label class="opt"><input type="checkbox" id="optApprove"><span>After <b>Approve</b>, start the Developer automatically</span></label>
+      <label class="opt"><input type="checkbox" id="optAdvance"><span>Chain stages automatically (Developer, then Reviewer, then QA). <b>Off</b> = ask me before each stage</span></label>
+      <label class="opt"><input type="checkbox" id="optReject"><span>After <b>Reject</b>, let the Analyst revise the scope automatically</span></label>
+      <div class="mdl-h">Browser for agents <small>Which agents can open the real app in a browser (local URLs only).</small></div>
+      <label class="opt"><input type="checkbox" data-bf="develop"><span><b>Developer</b>: check its own change in the browser after coding</span></label>
+      <label class="opt"><input type="checkbox" data-bf="review"><span><b>Reviewer</b>: look at the real result while reviewing</span></label>
+      <label class="opt"><input type="checkbox" data-bf="qa"><span><b>QA Tester</b>: run every test case in the browser</span></label>
+      <label class="opt"><input type="checkbox" id="optShow"><span>Show the browser window while QA tests (off = QA runs invisibly)</span></label>
+      <div class="mdl-h">QA test data <small>Dummy values only. The QA agent uses these (phone, OTP, login, URLs) when it tests in the browser. Saved in <code>docs\qa-test-data.md</code>.</small></div>
+      <textarea id="qaData" style="min-height:190px;font:12.5px/1.5 ui-monospace,Consolas,monospace" placeholder="Loading..."></textarea>
+      <div class="row" style="margin-top:6px"><span id="qaDataMsg" style="margin-right:auto;font-size:12px;color:var(--muted)"></span><button class="btn primary" id="qaDataSave">Save test data</button></div>
+      <div class="mdl-h">Model for each agent <small>Applies to the next run that starts. A run already working keeps its model.</small></div>
+      <div class="presets"><button class="btn" data-preset="cheap">All Sonnet (cheaper)</button><button class="btn" data-preset="balanced" title="Opus for scope and review, Sonnet for the rest">Balanced</button><button class="btn" data-preset="best">All Opus (strongest)</button></div>
+      <div id="modelRows"></div>
+      <small class="projhint" id="modelHint">Opus = strongest, slowest, uses the most of your plan. Sonnet = good balance for most work. Haiku = cheapest and fastest, but too weak for review and QA.</small>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="docModal" role="dialog" aria-modal="true" aria-label="Scope document">
+  <div class="dialog reader" id="docDialog">
+    <header><h1 id="docTitle" style="font-size:15px">Scope</h1><span style="margin-left:auto;display:flex;gap:6px"><button class="btn" id="docSmaller" title="Smaller text">A&minus;</button><button class="btn" id="docBigger" title="Larger text">A+</button><button class="btn" id="docWide" title="Full screen">Full screen</button><button class="btn" id="docClose">Close</button></span></header>
+    <div class="body md" id="docBody"></div>
+  </div>
+</div>
+<div class="modal" id="commentModal" role="dialog" aria-modal="true" aria-label="Comment on this task">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px" id="commentTitle">Comment</h1></header>
+    <div class="body">
+      <p style="margin:0 0 8px;color:var(--muted)">Your comment is saved in the scope doc under "User Feedback". The next agent reads it first.</p>
+      <textarea id="commentText" placeholder="For example: the 'Offers updated on' date is missing in the HTML. Add it as visible text, not only in a tooltip."></textarea>
+      <label style="display:block;margin:10px 0 4px;font-size:12px;color:var(--muted)">After saving</label>
+      <select class="field" id="commentThen">
+        <option value="develop">Send back to the Developer to fix it</option>
+        <option value="review">Run the Reviewer again</option>
+        <option value="seo">Run the SEO check again</option>
+        <option value="qa">Run QA again</option>
+        <option value="">Only save the comment (nothing starts)</option>
+      </select>
+      <div class="err" id="commentErr"></div>
+      <div class="row"><button class="btn" id="commentCancel">Cancel</button><button class="btn primary" id="commentGo">Save comment</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="gitModal" role="dialog" aria-modal="true" aria-label="Git">
+  <div class="dialog gitwin">
+    <header><h1 style="font-size:15px">Git</h1><span style="font-size:12px;color:var(--muted);margin-left:10px">main folders and separate workspaces (&#10697;)</span><button class="btn" style="margin-left:auto" data-close>Close</button></header>
+    <div class="body" id="gitBody"></div>
+  </div>
+</div>
+<div class="modal" id="fieldModal" role="dialog" aria-modal="true" aria-label="Edit">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px" id="fieldTitle"></h1></header>
+    <div class="body">
+      <p style="margin:0 0 8px;color:var(--muted)" id="fieldHelp"></p>
+      <input id="fieldText" type="text" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit">
+      <div class="err" id="fieldErr"></div>
+      <div class="row"><button class="btn" id="fieldCancel">Cancel</button><button class="btn primary" id="fieldGo">Save</button></div>
+    </div>
+  </div>
+</div>
+<div id="tmenu" role="menu"></div>
+<div class="modal" id="holdModal" role="dialog" aria-modal="true" aria-label="Put on hold">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Put this task on hold</h1></header>
+    <div class="body">
+      <p style="margin:0 0 8px;color:var(--muted)">No agent will work on it while it is on hold. The reason is saved in the scope doc. You can resume it any time.</p>
+      <textarea id="holdText" placeholder="For example: waiting for Search Console access."></textarea>
+      <div class="err" id="holdErr"></div>
+      <div class="row"><button class="btn" id="holdCancel">Cancel</button><button class="btn primary" id="holdGo">Put on hold</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="rejectModal" role="dialog" aria-modal="true" aria-label="Reject scope">
+  <div class="dialog small">
+    <header><h1 style="font-size:15px">Reject this scope</h1></header>
+    <div class="body">
+      <p style="margin:0 0 8px;color:var(--muted)">Tell the Analyst what to change. It is saved in the scope doc and used the next time the scope is revised.</p>
+      <textarea id="rejectText" placeholder="For example: also cover mobile, and don't touch the API."></textarea>
+      <div class="err" id="rejectErr"></div>
+      <div class="row"><button class="btn" id="rejectCancel">Cancel</button><button class="btn danger" id="rejectGo">Reject with comment</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ROLES = ['analyst', 'developer', 'reviewer', 'qa'];
+const INFO = {
+  analyst:   { name: 'Analyst',   stage: 'Stage 1 · Scope',  color: '#7c5cff', x: 9 },
+  developer: { name: 'Developer', stage: 'Stage 2 · Code',   color: '#1d8cf8', x: 33 },
+  reviewer:  { name: 'Reviewer',  stage: 'Stage 3 · Review', color: '#f08a3c', x: 57 },
+  qa:        { name: 'QA Tester', stage: 'Stage 4 · QA',     color: '#17b890', x: 81 },
+};
+const GATE_X = 21, FLAG_X = 94;
+const PHASE = {
+  hold:            { x: 9,  label: 'on hold',       color: '#64748b', step: 1 },
+  writing:         { x: 9,  label: 'writing scope', color: '#7c5cff', step: 0 },
+  rejected:        { x: 9,  label: 'rejected',      color: '#e0454b', step: 1, fail: true },
+  awaiting:        { x: GATE_X, label: 'needs you', color: '#f0a500', step: 1 },
+  developing:      { x: 33, label: 'coding',        color: '#1d8cf8', step: 2 },
+  reviewing:       { x: 57, label: 'in review',     color: '#f08a3c', step: 3 },
+  'review-failed': { x: 57, label: 'fix needed',    color: '#e0454b', step: 3, fail: true },
+  'seo-failed':    { x: 57, label: 'SEO issues',    color: '#e0454b', step: 3, fail: true },
+  qa:              { x: 81, label: 'testing',       color: '#17b890', step: 4 },
+  'qa-failed':     { x: 81, label: 'QA failed',     color: '#e0454b', step: 4, fail: true },
+  'wait-dev':      { x: 33, label: 'start dev?',   color: '#f0a500', step: 2, wait: true },
+  'wait-review':   { x: 45, label: 'review next?', color: '#f0a500', step: 3, wait: true },
+  'wait-qa':       { x: 69, label: 'QA next?',     color: '#f0a500', step: 4, wait: true },
+  done:            { x: FLAG_X, label: 'done',      color: '#17b26a', step: 5 },
+};
+const STEPS = ['Scope', 'Approval', 'Develop', 'Review', 'QA', 'Done'];
+
+/* ---------- cartoon art ---------- */
+const SKIN = '#ffd9b8';
+function charSVG(role, c) {
+  const eyes = '<g class="eye"><circle cx="41" cy="38" r="3.2" fill="#2a2f3d"/><circle cx="59" cy="38" r="3.2" fill="#2a2f3d"/></g>';
+  const mouth = '<path class="mouth-smile" d="M42 49 Q50 56 58 49" stroke="#2a2f3d" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="mouth-open" cx="50" cy="51" rx="4.5" ry="3.6" fill="#2a2f3d"/>';
+  const cheeks = '<circle cx="35" cy="46" r="3.6" fill="#ff9d9d" opacity=".55"/><circle cx="65" cy="46" r="3.6" fill="#ff9d9d" opacity=".55"/>';
+  const extra = {
+    analyst: '<path d="M27 32 Q50 4 73 32 Q60 22 50 22 Q38 22 27 32Z" fill="#5b3b2a"/><g fill="rgba(255,255,255,.45)" stroke="#2a2f3d" stroke-width="2.4"><circle cx="41" cy="38" r="8"/><circle cx="59" cy="38" r="8"/></g><path d="M49 38h2" stroke="#2a2f3d" stroke-width="2.4"/><rect x="66" y="16" width="3.5" height="16" rx="1.7" fill="#f6b73c" transform="rotate(22 67 24)"/>',
+    developer: '<path d="M28 34 A22 22 0 0 1 72 34" stroke="#2a2f3d" stroke-width="5" fill="none"/><rect x="22" y="31" width="9" height="17" rx="4.5" fill="' + c + '"/><rect x="69" y="31" width="9" height="17" rx="4.5" fill="' + c + '"/><path d="M29 30 Q50 12 71 30 Q50 20 29 30Z" fill="#2b2b38"/>',
+    reviewer: '<path d="M27 33 Q50 6 73 33 Q60 24 50 24 Q40 24 27 33Z" fill="#9aa3b2"/><circle cx="59" cy="38" r="9.5" fill="rgba(255,255,255,.45)" stroke="#d4a017" stroke-width="2.6"/><path d="M68 44 Q72 58 66 66" stroke="#d4a017" stroke-width="1.6" fill="none"/><path d="M44 63 l6 5 6-5 -3 8h-6z" fill="#e0454b"/>',
+    qa: '<path d="M26 33 Q50 2 74 33Z" fill="' + c + '"/><rect x="22" y="31" width="56" height="6" rx="3" fill="' + c + '" opacity=".85"/><path d="M44 18 l4 4 8-8" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  }[role];
+  return `<svg viewBox="0 0 100 116" aria-hidden="true">
+    <g class="arm arm-l"><rect x="19" y="64" width="13" height="38" rx="6.5" fill="${c}" opacity=".85"/><circle cx="25.5" cy="102" r="6" fill="${SKIN}"/></g>
+    <g class="arm arm-r"><rect x="68" y="64" width="13" height="38" rx="6.5" fill="${c}" opacity=".85"/><circle cx="74.5" cy="102" r="6" fill="${SKIN}"/></g>
+    <rect x="29" y="58" width="42" height="50" rx="16" fill="${c}"/>
+    <circle cx="50" cy="38" r="23" fill="${SKIN}"/>
+    ${cheeks}${eyes}${mouth}${extra}
+  </svg>`;
+}
+function deskSVG(c) {
+  return `<svg viewBox="0 0 150 44" aria-hidden="true">
+    <rect x="52" y="-26" width="46" height="30" rx="4" fill="#aeb7c6"/><circle cx="75" cy="-11" r="4" fill="${c}"/>
+    <rect x="42" y="4" width="66" height="6" rx="3" fill="#8e97a8"/>
+    <rect x="4" y="9" width="142" height="13" rx="6.5" fill="#c68b4d"/><rect x="4" y="9" width="142" height="5" rx="2.5" fill="#d9a066"/>
+    <rect x="18" y="22" width="9" height="22" rx="3" fill="#a56f3a"/><rect x="123" y="22" width="9" height="22" rx="3" fill="#a56f3a"/>
+  </svg>`;
+}
+function courierSVG() {
+  return `<svg viewBox="0 0 52 68" aria-hidden="true">
+    <rect class="leg leg-l" x="16" y="46" width="8" height="20" rx="4" fill="#2f3a56"/><rect class="leg leg-r" x="28" y="46" width="8" height="20" rx="4" fill="#2f3a56"/>
+    <rect x="12" y="25" width="28" height="26" rx="10" fill="#f6a83c"/>
+    <circle cx="26" cy="15" r="11" fill="${SKIN}"/><path d="M14 13 Q26 -4 38 13 Q26 6 14 13Z" fill="#7a4a24"/>
+    <circle cx="22" cy="16" r="1.8" fill="#2a2f3d"/><circle cx="31" cy="16" r="1.8" fill="#2a2f3d"/><path d="M22 21 Q26.5 25 31 21" stroke="#2a2f3d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="6" y="30" width="40" height="26" rx="3" fill="#fff" stroke="#c9cfdd" stroke-width="1.5"/>
+    <path d="M12 38h28M12 44h28M12 50h18" stroke="#c9cfdd" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+}
+function gateSVG() {
+  return `<svg viewBox="0 0 70 96" aria-hidden="true">
+    <rect x="6" y="20" width="9" height="74" rx="3" fill="#7d879b"/><rect x="55" y="40" width="9" height="54" rx="3" fill="#7d879b"/>
+    <g class="arm-bar"><rect x="11" y="30" width="48" height="9" rx="4.5" fill="#f0a500"/><path d="M20 30l8 9M34 30l8 9M48 30l8 9" stroke="#fff" stroke-width="3"/></g>
+    <circle cx="10.5" cy="14" r="7" fill="#f0a500"/>
+  </svg>`;
+}
+function flagSVG() {
+  return `<svg viewBox="0 0 60 110" aria-hidden="true"><rect x="9" y="6" width="5" height="100" rx="2.5" fill="#7d879b"/>
+    <path d="M14 8h38l-9 13 9 13H14z" fill="#17b26a"/><path d="M24 20l5 5 9-10" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ---------- build the scene once ---------- */
+(function buildScene() {
+  let h = '<div class="floor"></div>';
+  for (const r of ROLES) {
+    const i = INFO[r];
+    h += `<div class="station" data-role="${r}" style="left:${i.x}%;--rc:${i.color}">
+      <div class="slabel"><b style="background:${i.color}">${i.name}</b><small>${i.stage}</small></div>
+      <div class="bubble"><span>idle</span></div>
+      <div class="char">${charSVG(r, i.color)}<span class="zz">z z</span></div>
+      <div class="desk">${deskSVG(i.color)}</div></div>`;
+  }
+  h += `<div class="gate" id="gate" style="left:${GATE_X}%">${gateSVG()}<div class="gate-label">Your approval</div></div>`;
+  h += `<div class="gate-actions" id="gateActions" style="left:${GATE_X}%;bottom:166px">
+      <small>Scope is ready</small>
+      <button class="btn" data-act="view">View scope</button>
+      <button class="btn primary" data-act="approve">Approve</button>
+      <button class="btn danger" data-act="reject">Reject</button></div>`;
+  h += `<div class="flagpost" id="flag" style="left:${FLAG_X}%"><div class="cap">DONE</div>${flagSVG()}<div class="confetti"><i>&#127881;</i><i>&#10024;</i><i>&#127882;</i></div></div>`;
+  h += `<div class="courier hidden" id="courier" style="left:9%"><div class="tag" id="cTag"></div>${courierSVG()}<div class="stamp" id="cStamp"></div></div>`;
+  $('#scene').innerHTML = h;
+})();
+
+/* ---------- state ---------- */
+let offset = 0;
+let S = null, sel = null, lastX = null, walkTimer = null;
+const ACTIVE = ['AWAITING APPROVAL', 'APPROVED', 'IN REVIEW'];
+const cur = () => (S && S.tasks.find((t) => t.id === sel)) || null;
+/* ---------- routing: #/ = board, #/t/<id> = one ticket ---------- */
+const routeId = () => { const m = /^#\/t\/(.+)$/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
+const go = (id) => { location.hash = id ? '#/t/' + encodeURIComponent(id) : '#/'; };
+window.addEventListener('hashchange', () => { lastX = null; render(); window.scrollTo(0, 0); });
+let F = { q: '', project: '', tab: 'active', group: true };
+try { Object.assign(F, JSON.parse(localStorage.getItem('wfBoard') || '{}'), { q: '' }); } catch (e) { /* ignore */ }
+const saveF = () => { try { localStorage.setItem('wfBoard', JSON.stringify(F)); } catch (e) { /* ignore */ } };
+const statusClass = (s) => 's-' + (s === 'ON HOLD' ? 'HOLD' : s === 'AWAITING APPROVAL' ? 'AWAITING' : s === 'IN REVIEW' ? 'REVIEW' : s === 'UNKNOWN' ? 'UNKNOWN' : s);
+function ago(ts) {
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + 's ago';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  return Math.round(s / 86400) + 'd ago';
+}
+const hhmmss = (ts) => new Date(ts).toLocaleTimeString([], { hour12: false });
+
+function runOf(t) { const r = S.runs && S.runs.byTask[t.id]; return r && (r.state === 'running' || r.state === 'queued') ? r : null; }
+function decorate() {
+  for (const t of S.tasks) {
+    if (t.phase0 === undefined) t.phase0 = t.phase; t.phase = t.phase0; t.runKind = null;
+    const run = runOf(t);
+    if (run) {
+      t.runKind = run.kind;
+      if (run.kind === 'develop') t.phase = 'developing';
+      else if (run.kind === 'review' || run.kind === 'seo') t.phase = 'reviewing';
+      else if (run.kind === 'qa') t.phase = 'qa';
+    } else if (t.phase0 === 'developing') t.phase = 'wait-dev';
+    else if (t.phase0 === 'reviewing') t.phase = 'wait-review';
+    else if (t.phase0 === 'qa') t.phase = 'wait-qa';
+  }
+}
+function render() {
+  if (!S) return;
+  maybeWelcome();
+  if (S.brand && $('#brandName').textContent !== S.brand) { $('#brandName').textContent = S.brand; document.title = S.brand; document.querySelectorAll('.brandWord').forEach((n) => { n.textContent = S.brand; }); }
+  decorate();
+  $('#paused').classList.toggle('show', !!S.paused);
+  renderAsks();
+  $('#wfSwitch').classList.toggle('on', !S.paused); $('#wfSwitch').setAttribute('aria-checked', String(!S.paused));
+  $('#wfSwTxt').textContent = S.paused ? 'Workflow OFF' : 'Workflow ON';
+  { const sec = S.security || { off: false }; const left = sec.until ? Math.max(1, Math.ceil((sec.until - Date.now()) / 60000)) : 0;
+    $('#secSwitch').classList.toggle('on', !sec.off); $('#secSwitch').setAttribute('aria-checked', String(!sec.off));
+    $('#secSwTxt').textContent = sec.off ? 'Security OFF' + (sec.until ? ' · ' + (left >= 60 ? Math.floor(left / 60) + 'h ' + (left % 60) + 'm' : left + 'm') + ' left' : '') : 'Security ON'; }
+  let id = routeId();
+  if (id && !S.tasks.find((t) => t.id === id)) { id = null; if (location.hash) history.replaceState(null, '', '#/'); }
+  sel = id;
+  $('#boardView').hidden = !!id; $('#detailView').hidden = !id;
+  renderRunbar(); renderSidebar(); renderHeader();
+  if (id) { renderCrumbs(); renderPanel(); renderTabs(); renderChat(); renderScene(); renderAgents(); renderFeed(); renderSide(); }
+  else renderBoard();
+}
+/* ---------- Git: branch, changed files, diffs, stage / commit / push / stash ---------- */
+let gitOv = {}, gitOvKey = '';
+async function gget(url) {
+  try { const r = await fetch(url); const j = await r.json(); return r.ok ? j : { error: j.error || 'Request failed' }; } catch (e) { return { error: 'Cannot reach the dashboard server.' }; }
+}
+async function loadGitOv() {
+  const j = await gget('/api/git/overview');
+  if (j.error) return;
+  const k = JSON.stringify(j);
+  if (k !== gitOvKey) { gitOvKey = k; gitOv = j; updateGitBtn(); if (S) render(); }
+}
+function updateGitBtn() {
+  const b = $('#gitBtn'); if (!b) return;
+  const dirty = Object.values(gitOv).reduce((n, x) => n + (x.dirty || 0), 0);
+  $('#gitTxt').textContent = dirty ? `Git · ${dirty}` : 'Git';
+  b.classList.toggle('dirty', dirty > 0);
+}
+// chips for a ticket: the live branch of each project folder, with the project name when the ticket spans several projects,
+// plus the branch the scope doc recorded when development started (warning when the folder is on another branch now)
+function taskChips(t) {
+  const projs = [t.project, ...(t.affected || [])].filter((x, i, a) => a.indexOf(x) === i);
+  return projs.map((p) => {
+    const w = wsFor(t.id, p), k = w ? 'ws:' + w.id : p, g = gitOv[k], sb = t.branches && t.branches[p];
+    const lab = projs.length > 1 ? p + ' ' : '';
+    let h = branchChip(k, lab);
+    if (sb && g && g.branch !== sb) h += `<span class="chip warn" title="The scope doc says ${esc(p)} was developed on ${esc(sb)}, but the folder is on ${esc(g.branch)} now">&#9888; scope: ${esc(sb)}</span>`;
+    else if (sb && !g) h += `<span class="chip br" title="Branch noted in the scope doc">${esc(lab)}&#9095; ${esc(sb)}</span>`;
+    return h;
+  }).join('');
+}
+const branchChip = (p, label) => {
+  const g = gitOv[p]; if (!g) return '';
+  const extra = (g.dirty ? ` &middot; ${g.dirty} changed` : '') + (g.ahead ? ` &middot; &uarr;${g.ahead}` : '');
+  return `<span class="chip br" title="${g.ws ? 'Separate workspace of ' + esc(g.project) : esc(p)} is on branch ${esc(g.branch)}${g.dirty ? ' with ' + g.dirty + ' changed file(s)' : ''}">${g.ws ? '&#10697; ' : ''}${label ? esc(label) : ''}&#9095; ${esc(g.branch)}${extra}</span>`;
+};
+
+const GIT_LBL = { M: 'Modified', A: 'Added', D: 'Deleted', R: 'Renamed', C: 'Copied', U: 'Conflict', '?': 'New file', T: 'Type changed' };
+function gitBadge(c, extra) { const k = (c === '?' ? 'N' : c) || 'M'; return `<i class="gst gs-${k}" title="${esc(GIT_LBL[c] || c)}${extra || ''}">${esc(k)}</i>`; }
+
+function parseDiff(text) {
+  const rows = []; let o = 0, n = 0, started = false;
+  for (const line of String(text || '').split('\n')) {
+    const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/.exec(line);
+    if (h) { started = true; o = +h[1]; n = +h[2]; rows.push({ t: 'h', c: line }); continue; }
+    if (!started) continue;
+    if (line.startsWith('\\')) { rows.push({ t: 'm', c: line }); continue; }
+    if (line.startsWith('+')) rows.push({ t: 'a', n: n++, c: line.slice(1) });
+    else if (line.startsWith('-')) rows.push({ t: 'd', o: o++, c: line.slice(1) });
+    else if (line.startsWith(' ')) rows.push({ t: 'c', o: o++, n: n++, c: line.slice(1) });
+    if (rows.length > 4000) { rows.push({ t: 'm', c: '… the diff is long, only the first 4000 lines are shown.' }); break; }
+  }
+  return rows;
+}
+function hlPair(a, b) {
+  if (a.length > 600 || b.length > 600) return [esc(a), esc(b)];
+  let i = 0; const m = Math.min(a.length, b.length);
+  while (i < m && a[i] === b[i]) i++;
+  let j = 0; while (j < m - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  if (i + j < 3 || (i + j) < Math.max(a.length, b.length) * 0.25) return [esc(a), esc(b)];
+  const wrap = (x) => esc(x.slice(0, i)) + (x.length - i - j > 0 ? '<mark>' + esc(x.slice(i, x.length - j)) + '</mark>' : '') + esc(x.slice(x.length - j));
+  return [wrap(a), wrap(b)];
+}
+function diffHTML(d) {
+  if (!d) return '<div class="gv-empty">Click a file on the left to see what changed.</div>';
+  if (d.error) return `<div class="gv-empty bad">${esc(d.error)}</div>`;
+  const rows = parseDiff(d.text);
+  if (!rows.length) return `<div class="gv-empty">${esc(d.note || (d.binary ? 'Binary file.' : 'No text changes to show (for example a mode change or an empty file).'))}</div>`;
+  // highlight the exact words that changed when a block of removed lines is followed by the same number of added lines
+  for (let k = 0; k < rows.length;) {
+    if (rows[k].t !== 'd') { k++; continue; }
+    let e = k; while (e < rows.length && rows[e].t === 'd') e++;
+    let f = e; while (f < rows.length && rows[f].t === 'a') f++;
+    if (f > e) for (let x = 0; x < Math.min(e - k, f - e); x++) { const [ha, hb] = hlPair(rows[k + x].c, rows[e + x].c); rows[k + x].h = ha; rows[e + x].h = hb; }
+    k = Math.max(f, k + 1);
+  }
+  return rows.map((r) => r.t === 'h' ? `<div class="dl h"><span class="c">${esc(r.c)}</span></div>`
+    : r.t === 'm' ? `<div class="dl m"><span class="c">${esc(r.c)}</span></div>`
+    : `<div class="dl ${r.t}"><span class="n">${r.o == null ? '' : r.o}</span><span class="n">${r.n == null ? '' : r.n}</span><span class="s">${r.t === 'a' ? '+' : r.t === 'd' ? '-' : ' '}</span><span class="c">${r.h != null ? r.h : (esc(r.c) || ' ')}</span></div>`).join('')
+    + (d.truncated ? '<div class="dl m"><span class="c">… output cut at 400 KB.</span></div>' : '');
+}
+const splitPath = (p) => { const i = p.lastIndexOf('/'); return i < 0 ? ['', p] : [p.slice(0, i + 1), p.slice(i + 1)]; };
+
+// one Git view = project tabs + branch bar + file list + diff + commit box. Used by the Git window and the ticket's Changes tab.
+function makeGit(root, opts) {
+  const st = { projects: [], project: null, data: null, changes: null, view: 'work', sel: null, mode: null, diff: null, msg: '', stashMsg: '', newBranch: false, newMode: 'branch', branchName: '', err: '', busy: false, loaded: false, key: '', labels: {}, meta: null, sig: '', pendingSwitch: null, fs: 13, wrap: false, full: false, chatIn: '' };
+  const q = (s) => root.querySelector(s);
+  root.classList.add('gv');
+  async function load(quiet) {
+    if (!st.project) { st.data = null; draw(); return; }
+    const p = st.project;
+    const [d, c] = await Promise.all([gget('/api/git/status?project=' + encodeURIComponent(p)), st.view === 'base' ? gget('/api/git/changes?project=' + encodeURIComponent(p)) : Promise.resolve(st.changes)]);
+    if (p !== st.project) return;
+    const key = JSON.stringify([d, c]);
+    st.loaded = true; st.err = d.error || '';
+    if (quiet && key === st.key) return;
+    st.key = key; st.data = d.error ? null : d; st.changes = c && !c.error ? c : null;
+    if (st.view === 'base' && c && c.error) st.err = c.error;
+    // keep the selected file if it still exists, otherwise clear
+    if (st.sel) { const list = st.view === 'base' ? ((st.changes && st.changes.files) || []) : ((st.data && st.data.files) || []); if (!list.some((f) => f.path === st.sel)) { st.sel = null; st.diff = null; } else if (quiet) loadDiff(true); }
+    draw();
+  }
+  async function loadDiff(quiet) {
+    if (!st.sel || !st.project) return;
+    const mode = st.view === 'base' ? 'base' : st.mode || 'unstaged';
+    const d = await gget(`/api/git/diff?project=${encodeURIComponent(st.project)}&path=${encodeURIComponent(st.sel)}&mode=${mode}`);
+    const box = q('.gv-diff'), top = box ? box.scrollTop : 0;
+    st.diff = d;
+    if (box) { box.innerHTML = diffHTML(d); if (quiet) box.scrollTop = top; }
+  }
+  function switchTo(k) { st.project = k; st.sel = null; st.diff = null; st.data = null; st.changes = null; st.key = ''; st.loaded = false; st.newBranch = false; draw(); if (k) load(false); }
+  // list = targets: a project name (its main folder) or "ws:<id>" (a ticket's separate workspace). meta = { labels, taskId }
+  function setProjects(list, suggest, meta) {
+    list = [...new Set(list.filter(Boolean))];
+    st.suggest = suggest || '';
+    const sig = JSON.stringify([list, meta || null]);
+    const same = sig === st.sig; st.sig = sig;
+    st.projects = list; st.labels = (meta && meta.labels) || {}; st.meta = meta || null;
+    if (st.pendingSwitch && list.includes(st.pendingSwitch)) { const ps = st.pendingSwitch; st.pendingSwitch = null; switchTo(ps); return; }
+    if (!list.includes(st.project)) switchTo(list[0] || null);
+    else if (!same) draw();
+  }
+  const projName = (k) => { if (String(k).startsWith('ws:')) { const w = (S.workspaces || []).find((x) => 'ws:' + x.id === k); return w ? w.project : k; } return k; };
+  const lbl = (k) => st.labels[k] || k;
+  async function act(url, body, okMsg, after) {
+    if (st.busy) return;
+    st.busy = true; st.err = ''; draw();
+    const r = await post(url, { project: st.project, ...body });
+    st.busy = false;
+    if (r.error) { st.err = r.error; toast(r.error.split('\n')[0].slice(0, 160), { bad: true }); }
+    else { toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); if (after) after(r); }
+    st.key = '';
+    await load(false); loadGitOv();
+  }
+  function draw() {
+    const ae = document.activeElement, aid = ae && root.contains(ae) ? ae.dataset.gf : null, caret = aid && ae.selectionStart != null ? ae.selectionStart : null;
+    const scroll = q('.gv-files') ? q('.gv-files').scrollTop : 0;
+    const d = st.data, c = st.changes;
+    if (!st.projects.length) { root.innerHTML = '<div class="gv-empty">This ticket has no project folder to show git for.</div>'; return; }
+    const tabs = st.projects.length > 1 || !d ? `<div class="gv-proj">${st.projects.map((p) => `<button class="${p === st.project ? 'on' : ''}" data-gp="${esc(p)}">${esc(lbl(p))}${gitOv[p] ? ` <small>&#9095; ${esc(gitOv[p].branch)}${gitOv[p].dirty ? ' &middot; ' + gitOv[p].dirty : ''}</small>` : ''}</button>`).join('')}</div>` : '';
+    if (!d) { root.innerHTML = tabs + (st.loaded ? `<div class="gv-empty ${st.err ? 'bad' : ''}">${esc(st.err || 'No git information.')}</div>` : '<div class="gv-empty">Loading…</div>'); return; }
+    const staged = d.files.filter((f) => f.staged), changed = d.files.filter((f) => f.unstaged && !f.untracked), fresh = d.files.filter((f) => f.untracked);
+    const row = (f, kind) => {
+      const [dir, name] = splitPath(f.path);
+      const code = kind === 'staged' ? f.x : kind === 'new' ? '?' : f.y;
+      const btn = kind === 'staged' ? `<button class="gv-mini" data-gunst="${esc(f.path)}" title="Unstage">&minus;</button>`
+        : f.secret ? '<span class="gv-lock" title="Secret file: never staged or committed from here">&#128274;</span>'
+        : f.conflict ? '' : `<button class="gv-mini" data-gst="${esc(f.path)}" title="Stage (git add)">+</button>`;
+      return `<div class="gv-file ${st.sel === f.path && (kind === 'staged') === (st.mode === 'staged') ? 'on' : ''}" data-gfile="${esc(f.path)}" data-gkind="${kind}" title="${esc(f.path)}">${gitBadge(f.conflict ? 'U' : code)}<span class="gp"><b>${esc(name)}</b><small>${esc(dir)}</small></span>${btn}</div>`;
+    };
+    const sec = (title, list, kind, actions) => list.length ? `<div class="gv-sec"><span>${title} <b>${list.length}</b></span>${actions || ''}</div>${list.map((f) => row(f, kind)).join('')}` : '';
+    let files;
+    if (st.view === 'base') {
+      files = c && c.files && c.files.length ? `<div class="gv-sec"><span>Changed vs ${esc(c.base || '')} <b>${c.files.length}</b></span></div>` + c.files.map((f) => { const [dir, name] = splitPath(f.path); return `<div class="gv-file ${st.sel === f.path ? 'on' : ''}" data-gfile="${esc(f.path)}" data-gkind="base" title="${esc(f.path)}">${gitBadge(f.code)}<span class="gp"><b>${esc(name)}</b><small>${esc(dir)}</small></span><span class="gv-ns">${f.add != null ? '<i class="pl">+' + f.add + '</i>' : ''}${f.del != null ? '<i class="mi">&minus;' + f.del + '</i>' : ''}</span></div>`; }).join('')
+        : `<div class="gv-empty">${esc((c && c.note) || 'No committed changes compared with the base branch.')}</div>`;
+    } else if (!d.files.length) files = '<div class="gv-empty ok">Working tree clean. Nothing to commit.</div>';
+    else files = sec('Staged', staged, 'staged', '<button class="gv-link" data-gact="unstageall">Unstage all</button>')
+      + sec('Changes', changed, 'changes', changed.some((f) => !f.secret && !f.conflict) ? '' : '')
+      + sec('New files', fresh, 'new', '');
+    const stageable = d.files.filter((f) => f.unstaged && !f.secret && !f.conflict).length;
+    const sug = st.suggest && !d.branches.includes(st.suggest) ? st.suggest : '';
+    const upTxt = d.upstream ? `${d.ahead ? '&uarr;' + d.ahead + ' to push' : 'up to date'}${d.behind ? ' &middot; &darr;' + d.behind + ' behind' : ''} <small>(${esc(d.upstream)})</small>` : (d.detached ? 'detached HEAD' : 'not pushed yet');
+    const selFile = st.sel && d.files.find((f) => f.path === st.sel);
+    const modeTabs = st.view !== 'base' && selFile && selFile.staged && selFile.unstaged && !selFile.untracked ? `<span class="gv-modes"><button class="${st.mode !== 'staged' ? 'on' : ''}" data-gmode="unstaged">Unstaged</button><button class="${st.mode === 'staged' ? 'on' : ''}" data-gmode="staged">Staged</button></span>` : '';
+    root.innerHTML = `${tabs}
+      <div class="gv-bar">
+        <span class="gv-branch">&#9095;<select data-gf="branch" title="Switch branch">${d.branches.map((b) => `<option ${b === d.branch ? 'selected' : ''}>${esc(b)}</option>`).join('')}${d.branches.includes(d.branch) ? '' : `<option selected>${esc(d.branch)}</option>`}</select></span>
+        <button class="btn" data-gact="newbranch">${st.newBranch && st.newMode !== 'ws' ? 'Cancel' : 'New branch'}</button>
+        ${!d.workspace && st.meta && st.meta.taskId ? `<button class="btn" data-gact="newws" title="Give this ticket its own folder and branch, so you can work on another ticket at the same time">${st.newBranch && st.newMode === 'ws' ? 'Cancel' : 'Separate workspace'}</button>` : ''}
+        ${d.workspace ? `<span class="chip br" title="${esc(d.workspace.path)}">&#10697; own workspace</span><button class="btn" data-gact="rmws" title="Remove this workspace folder (the branch and its commits stay)">Remove workspace</button>` : ''}
+        <span class="gv-up">${upTxt}</span>${d.last ? `<span class="gv-last" title="Last commit">${esc(d.last.hash)} ${esc(d.last.subject.slice(0, 50))} <small>${esc(d.last.when)}</small></span>` : ''}
+        <span class="gv-sp"></span>
+        <button class="btn" data-gact="refresh" title="Reload">&#8635;</button>
+      </div>
+      ${d.busy ? '<div class="gv-warn">An agent is working in this project right now. Switching branch and stashing are paused until it finishes. You can still stage and commit.</div>' : ''}
+      ${st.newBranch ? `<div class="gv-new"><input data-gf="branchname" placeholder="feature/login-fix" value="${esc(st.branchName || sug)}" maxlength="100" spellcheck="false">${st.newMode === 'ws' ? `<button class="btn primary" data-gact="createws">Create workspace</button><small>A new folder with its own branch, starting from ${esc((d.base || d.branch))}. node_modules is linked, .env is copied. Your main folder is not touched.</small>` : `<button class="btn primary" data-gact="createbranch">Create and switch</button><small>New branch starts from ${esc(d.branch)}. Uncommitted changes come along.</small>`}</div>` : (sug && !d.workspace && d.branch === (d.base || '').replace(/^origin\//, '') ? `<div class="gv-hint">You are on <b>${esc(d.branch)}</b>. <button class="gv-link" data-gact="usesuggest" data-name="${esc(sug)}">Create <b>${esc(sug)}</b> here</button>${st.meta && st.meta.taskId ? ` or <button class="gv-link" data-gact="usesuggestws" data-name="${esc(sug)}">work on it in a separate workspace</button> (own folder, so another ticket can use this one meanwhile)` : ''}</div>` : '')}
+      <div class="gv-views"><button class="${st.view !== 'base' ? 'on' : ''}" data-gview="work">Working changes <b>${d.files.length}</b></button><button class="${st.view === 'base' ? 'on' : ''}" data-gview="base">Branch vs ${esc(d.base || 'base')}${c && st.view === 'base' ? ' <b>' + c.files.length + '</b>' : ''}</button></div>
+      ${st.err ? `<div class="gv-err">${esc(st.err)}</div>` : ''}
+      <div class="gv-grid">
+        <div class="gv-files">${files}</div>
+        <div class="gv-diffwrap"><div class="gv-dh"><span class="gv-dp">${st.sel ? esc(st.sel) : 'No file selected'}</span>${modeTabs}<span class="gv-tools"><button data-gact="fsdown" title="Smaller text">A&minus;</button><button data-gact="fsup" title="Bigger text">A+</button><button data-gact="wrap" class="${st.wrap ? 'on' : ''}" title="Wrap long lines">Wrap</button><button data-gact="full" class="${st.full ? 'on' : ''}" title="${st.full ? 'Back to normal size (Esc)' : 'Use the whole screen'}">${st.full ? 'Close' : 'Expand'}</button></span></div><div class="gv-diff">${diffHTML(st.diff)}</div></div>
+      </div>
+      ${st.view === 'base' && c && c.commits && c.commits.length ? `<div class="gv-commits"><b>${c.commits.length} commit(s) on this branch:</b> ${c.commits.slice(0, 8).map((x) => `<code>${esc(x.hash)}</code> ${esc((x.subject || '').slice(0, 60))}`).join(' &nbsp;&middot;&nbsp; ')}</div>` : ''}
+      ${opts && opts.chat ? `<div class="gv-chat chat"><div class="gv-ch"><b>Ask about this change</b><small>${st.sel ? 'About <code>' + esc(st.sel) + '</code> (the diff above is sent along)' : 'Pick a file above to ask about that code, or ask about the whole ticket'}</small></div><div class="msgs" data-gc="msgs"></div><div class="ask"><textarea data-gf="chatin" rows="2" placeholder="Why was this changed? What if we did it another way? Could this break something?  (Enter to send)">${esc(st.chatIn)}</textarea><button class="btn primary" data-gact="chatsend">Ask</button><button class="btn" data-gact="chatstop" hidden>Stop</button></div><div class="chips" data-gc="chips"></div></div>` : ''}
+      <div class="gv-actions">
+        <button class="btn" data-gact="stageall" ${stageable ? '' : 'disabled'} title="git add . (secret files such as .env are skipped)">Stage all${stageable ? ' (' + stageable + ')' : ''}</button>
+        <span class="gv-stash"><input data-gf="stashmsg" placeholder="Stash note (optional)" value="${esc(st.stashMsg)}" maxlength="120"><button class="btn" data-gact="stash" ${d.files.length && !d.busy ? '' : 'disabled'} title="git stash: put the changes aside">Stash</button><button class="btn" data-gact="pop" ${d.stashes.length && !d.busy ? '' : 'disabled'} title="${esc(d.stashes.map((s) => 'stash@{' + s.index + '} ' + s.text).join('\n') || 'No stashes')}">Pop stash${d.stashes.length ? ' (' + d.stashes.length + ')' : ''}</button></span>
+      </div>
+      <div class="gv-commit"><textarea data-gf="msg" rows="2" placeholder="Commit message for the ${staged.length} staged file(s)">${esc(st.msg)}</textarea>
+        <div class="gv-cb"><button class="btn primary" data-gact="commit" ${staged.length ? '' : 'disabled'}>Commit${staged.length ? ' (' + staged.length + ')' : ''}</button>
+        <button class="btn" data-gact="push" title="git push ${d.upstream ? '' : '-u origin ' + esc(d.branch)}" ${d.remote.length && !d.detached ? '' : 'disabled'}>Push${d.ahead ? ' &uarr;' + d.ahead : ''}${d.upstream ? '' : ' (new branch)'}</button></div></div>`;
+    root.classList.toggle('wrap', st.wrap); root.classList.toggle('full', st.full); root.style.setProperty('--gvfs', st.fs + 'px');
+    drawChatBox();
+    if (scroll && q('.gv-files')) q('.gv-files').scrollTop = scroll;
+    if (aid) { const el = root.querySelector(`[data-gf="${aid}"]`); if (el) { el.focus(); if (caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch (e) { /* ignore */ } } }
+  }
+  root.addEventListener('input', (e) => { const f = e.target.dataset && e.target.dataset.gf; if (f === 'msg') st.msg = e.target.value; else if (f === 'stashmsg') st.stashMsg = e.target.value; else if (f === 'branchname') st.branchName = e.target.value; else if (f === 'chatin') st.chatIn = e.target.value; });
+  root.addEventListener('change', (e) => {
+    if (e.target.dataset && e.target.dataset.gf === 'branch') {
+      const to = e.target.value, from = st.data && st.data.branch;
+      if (to !== from) act('/api/git/switch', { name: to }, `Switched to ${to}`, () => { st.sel = null; st.diff = null; });
+      else e.target.value = from;
+    }
+  });
+  root.addEventListener('keydown', (e) => {
+    const f = e.target.dataset && e.target.dataset.gf;
+    if (e.key === 'Enter' && f === 'branchname') { e.preventDefault(); const b = q('[data-gact=createbranch],[data-gact=createws]'); if (b) b.click(); }
+    else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && f === 'chatin') { e.preventDefault(); askAbout(st.chatIn); }
+  });
+  function askAbout(text) {
+    const t = cur(); const q2 = String(text || '').trim();
+    if (!t || q2.length < 2 || chatBusy || chatAsking()) return;
+    const ctx = st.sel ? { project: st.project, path: st.sel, mode: st.view === 'base' ? 'base' : (st.mode || 'unstaged') } : undefined;
+    st.chatIn = ''; const ta = q('[data-gf=chatin]'); if (ta) ta.value = '';
+    sendChat(q2, ctx);
+  }
+  function drawChatBox() {
+    const box = q('[data-gc=msgs]'); if (!box) return;
+    const t = cur(); const ms = t && CHAT.id === t.id ? (CHAT.messages || []) : [];
+    const asking = chatAsking();
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    const html = chatBubbles(ms.slice(-8), false);
+    if (box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; if (near || asking) box.scrollTop = box.scrollHeight; }
+    const ch = q('[data-gc=chips]'); if (ch) ch.innerHTML = ms.length ? '' : CHANGE_CHIPS.map((c) => `<button data-gchip="${esc(c)}">${esc(c)}</button>`).join('');
+    const sb = q('[data-gact=chatsend]'), sp = q('[data-gact=chatstop]'); if (sb) sb.disabled = asking || chatBusy; if (sp) sp.hidden = !asking;
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target;
+    const gp = t.closest('[data-gp]'); if (gp) { switchTo(gp.dataset.gp); return; }
+    const gch = t.closest('[data-gchip]'); if (gch) { askAbout(gch.dataset.gchip); return; }
+    const gv = t.closest('[data-gview]'); if (gv) { st.view = gv.dataset.gview; st.sel = null; st.diff = null; st.key = ''; draw(); load(false); return; }
+    const gm = t.closest('[data-gmode]'); if (gm) { st.mode = gm.dataset.gmode; draw(); loadDiff(false); return; }
+    const gs = t.closest('[data-gst]'); if (gs) { act('/api/git/add', { paths: [gs.dataset.gst] }, 'Staged'); return; }
+    const gu = t.closest('[data-gunst]'); if (gu) { act('/api/git/unstage', { paths: [gu.dataset.gunst] }, 'Unstaged'); return; }
+    const gf = t.closest('[data-gfile]');
+    if (gf) { st.sel = gf.dataset.gfile; st.mode = gf.dataset.gkind === 'staged' ? 'staged' : 'unstaged'; st.diff = null; root.querySelectorAll('.gv-file').forEach((x) => x.classList.toggle('on', x === gf)); const box = q('.gv-diff'); if (box) box.innerHTML = '<div class="gv-empty">Loading…</div>'; const dp = q('.gv-dp'); if (dp) dp.textContent = st.sel; loadDiff(false).then(() => draw()); return; }
+    const ga = t.closest('[data-gact]'); if (!ga) return;
+    const a = ga.dataset.gact;
+    if (a === 'refresh') { st.key = ''; load(false); loadGitOv(); }
+    else if (a === 'newbranch') { st.newBranch = !(st.newBranch && st.newMode !== 'ws'); st.newMode = 'branch'; draw(); const i = q('[data-gf=branchname]'); if (i) i.focus(); }
+    else if (a === 'newws') { st.newBranch = !(st.newBranch && st.newMode === 'ws'); st.newMode = 'ws'; draw(); const i = q('[data-gf=branchname]'); if (i) i.focus(); }
+    else if (a === 'usesuggest') { st.newBranch = true; st.newMode = 'branch'; st.branchName = ga.dataset.name; draw(); const i = q('[data-gf=branchname]'); if (i) i.focus(); }
+    else if (a === 'usesuggestws') { st.newBranch = true; st.newMode = 'ws'; st.branchName = ga.dataset.name; draw(); const i = q('[data-gf=branchname]'); if (i) i.focus(); }
+    else if (a === 'createws') {
+      const name = (q('[data-gf=branchname]') || {}).value || ''; if (st.busy || !st.meta || !st.meta.taskId) return;
+      st.busy = true; st.err = ''; draw();
+      post('/api/ws/create', { taskId: st.meta.taskId, project: projName(st.project), branch: name }).then((r) => {
+        st.busy = false;
+        if (r.error) { st.err = r.error; toast(r.error.split('\n')[0].slice(0, 160), { bad: true }); draw(); return; }
+        toast('Workspace ready on ' + r.workspace.branch + (r.linked ? '' : ' (node_modules not linked: ' + (r.note || '') + ')'));
+        S.workspaces = [...(S.workspaces || []).filter((x) => x.id !== r.workspace.id), { ...r.workspace, exists: true }];
+        st.newBranch = false; st.branchName = ''; st.pendingSwitch = 'ws:' + r.workspace.id; st.key = '';
+        loadGitOv(); ticketGitSync(true);
+      });
+    }
+    else if (a === 'rmws') {
+      const w = st.data && st.data.workspace; if (!w || st.busy) return;
+      if (!window.confirm(`Remove the workspace folder for branch "${w.branch}"?\n\nThe branch and its commits stay in git. Only the extra folder is deleted. This is refused if there are uncommitted changes or unpushed commits.`)) return;
+      st.busy = true; st.err = ''; draw();
+      post('/api/ws/remove', { id: w.id }).then((r) => {
+        st.busy = false;
+        if (r.error) { st.err = r.error; toast(r.error.split('\n')[0].slice(0, 160), { bad: true }); draw(); return; }
+        toast('Workspace removed. The branch ' + w.branch + ' is still in git.');
+        S.workspaces = (S.workspaces || []).filter((x) => x.id !== w.id);
+        st.pendingSwitch = w.project; loadGitOv(); ticketGitSync(true); syncGitModal();
+      });
+    }
+    else if (a === 'fsup') { st.fs = Math.min(20, st.fs + 1); draw(); }
+    else if (a === 'fsdown') { st.fs = Math.max(10, st.fs - 1); draw(); }
+    else if (a === 'wrap') { st.wrap = !st.wrap; draw(); }
+    else if (a === 'full') { st.full = !st.full; draw(); }
+    else if (a === 'chatsend') askAbout(st.chatIn);
+    else if (a === 'chatstop') { const tt = cur(); if (tt) post('/api/ask/stop', { id: tt.id }); }
+    else if (a === 'createbranch') { const name = (q('[data-gf=branchname]') || {}).value || ''; act('/api/git/branch', { name }, (r) => `Created and switched to ${r.branch}`, () => { st.newBranch = false; st.branchName = ''; }); }
+    else if (a === 'stageall') act('/api/git/add', { all: true }, (r) => `Staged ${r.staged} file(s)` + (r.skipped && r.skipped.length ? `, skipped secret: ${r.skipped.join(', ')}` : ''));
+    else if (a === 'unstageall') act('/api/git/unstage', { all: true }, 'Unstaged everything');
+    else if (a === 'stash') act('/api/git/stash', { action: 'push', message: st.stashMsg }, 'Stashed. Your files are back to the last commit.', () => { st.stashMsg = ''; st.sel = null; st.diff = null; });
+    else if (a === 'pop') act('/api/git/stash', { action: 'pop', index: 0 }, 'Restored the latest stash', () => { st.sel = null; st.diff = null; });
+    else if (a === 'commit') act('/api/git/commit', { message: st.msg }, (r) => `Committed ${r.hash}`, () => { st.msg = ''; st.sel = null; st.diff = null; });
+    else if (a === 'push') {
+      const d = st.data; if (!d) return;
+      if (!window.confirm(`Push branch "${d.branch}" of ${projName(st.project)} to ${d.upstream || 'origin'}?` + (d.ahead ? `\n${d.ahead} commit(s) will be sent.` : '') + '\nThis is never a force push.')) return;
+      act('/api/git/push', {}, (r) => `Pushed ${r.branch}`);
+    }
+  });
+  return { setProjects, load, draw, drawChatBox, st };
+}
+let gitModalView = null, ticketGit = null, gitPoll = null;
+const wsFor = (tid, p) => (S.workspaces || []).find((w) => w.taskId === tid && w.project === p && w.exists !== false) || null;
+const taskKeys = (t) => [t.project, ...(t.affected || [])].filter((x, i, a) => a.indexOf(x) === i).map((p) => { const w = wsFor(t.id, p); return w ? 'ws:' + w.id : p; });
+function syncGitModal() {
+  if (!gitModalView) return;
+  const list = [...(S.projects || [])], labels = {};
+  for (const w of (S.workspaces || [])) if (w.exists !== false) { const k = 'ws:' + w.id; list.push(k); labels[k] = w.project + ' \u29C9 ' + w.branch; }
+  gitModalView.setProjects(list, '', { labels });
+}
+function openGitModal() {
+  if (!gitModalView) gitModalView = makeGit($('#gitBody'));
+  syncGitModal();
+  $('#gitModal').classList.add('show');
+  gitModalView.draw(); gitModalView.load(false); loadGitOv();
+}
+function ticketGitSync(force, noLoad) {
+  const t = cur(); if (!t) return;
+  if (!ticketGit) ticketGit = makeGit($('#changesBody'), { chat: true });
+  const labels = {}, list = [];
+  for (const p of [t.project, ...(t.affected || [])].filter((x, i, a) => a.indexOf(x) === i && (S.projects || []).includes(x))) { const w = wsFor(t.id, p); const k = w ? 'ws:' + w.id : p; list.push(k); labels[k] = p + (w ? ' \u29C9' : ''); }
+  ticketGit.setProjects(list, 'feature/' + String(t.name).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).toLowerCase(), { labels, taskId: t.id });
+  if (noLoad) return;
+  if (force) { ticketGit.draw(); ticketGit.load(false); } else ticketGit.load(true);
+}
+setInterval(() => {
+  if (document.hidden) return;
+  loadGitOv();
+  if ($('#gitModal') && $('#gitModal').classList.contains('show') && gitModalView) { syncGitModal(); gitModalView.load(true); }
+  else if (typeof dtab !== 'undefined' && dtab === 'changes' && cur()) ticketGitSync(false);
+}, 8000);
+
+let asksSig = '';
+function renderAsks() {
+  const list = S.asks || [];
+  const base = document.title.replace(/^\(\d+\) /, '');
+  document.title = list.length ? `(${list.length}) ${base}` : base;
+  const sig = list.map((a) => a.id).join(',');
+  if (sig === asksSig) return;
+  asksSig = sig;
+  $('#asks').innerHTML = list.map((a) => {
+    const t = S.tasks.find((x) => x.id === a.taskId);
+    if (a.kind === 'perm') {
+      const rk = S.runs && S.runs.byTask && S.runs.byTask[a.taskId];
+      const who = ({ qa: 'QA Tester', develop: 'Developer', review: 'Reviewer', seo: 'SEO Checker' })[rk && rk.kind] || 'An agent';
+      return `<div class="permback" data-ask="${esc(a.id)}"><div class="permbox" role="dialog" aria-modal="true" aria-label="Permission needed">
+        <div class="ph">Permission needed${t ? ' &middot; <a data-goto="' + esc(t.id) + '">' + esc(t.title.slice(0, 50)) + '</a>' : ''}</div>
+        <div class="pt">${esc(who)} wants to run this command</div>
+        <pre class="pcmd">${esc(a.command || '')}</pre>
+        <div class="pwhy">${esc(a.reason || 'This command is marked as important.')}</div>
+        <div class="pbtns"><button class="btn primary" data-permgo="${esc(a.id)}" data-d="once">Allow once</button><button class="btn" data-permgo="${esc(a.id)}" data-d="run">Allow for this run</button><span class="sp"></span><button class="btn danger" data-permgo="${esc(a.id)}" data-d="deny">Deny</button></div>
+        <div class="aerr"></div></div></div>`;
+    }
+    return `<div class="askbox" data-ask="${esc(a.id)}"><div class="aq"><b>QA is waiting for you${t ? ' &middot; <a data-goto="' + esc(t.id) + '">' + esc(t.title.slice(0, 60)) + '</a>' : ''}</b>${esc(a.question)}</div>
+      <input type="text" placeholder="Type the answer (OTP, number, yes / no…)" autocomplete="off" maxlength="500">
+      <button class="btn primary" data-askgo="${esc(a.id)}">Send answer</button><button class="btn" data-askskip="${esc(a.id)}">I can't provide this</button><div class="aerr"></div></div>`;
+  }).join('');
+  const inp = $('#asks .askbox input'); if (inp && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) inp.focus();
+}
+async function sendAsk(id, skip) {
+  const box = document.querySelector(`.askbox[data-ask="${id}"]`); if (!box) return;
+  const answer = box.querySelector('input').value.trim();
+  if (!skip && !answer) { box.querySelector('.aerr').textContent = 'Type the answer first.'; return; }
+  const r = await post('/api/qa/answer', skip ? { id, skip: true } : { id, answer });
+  if (r.ok) { toast(skip ? 'Skipped. QA will mark those cases NOT RUN.' : 'Sent. QA continues.'); asksSig = ''; box.remove(); }
+  else box.querySelector('.aerr').textContent = r.error || 'Could not send';
+}
+async function sendPerm(id, decision) {
+  const box = document.querySelector(`.permback[data-ask="${id}"]`); if (!box) return;
+  const r = await post('/api/qa/answer', { id, decision });
+  if (r.ok) { toast(decision === 'deny' ? 'Denied. The agent was told not to run it.' : 'Allowed.'); asksSig = ''; box.remove(); }
+  else box.querySelector('.aerr').textContent = r.error || 'Could not send';
+}
+document.addEventListener('click', (e) => {
+  const pg = e.target.closest('[data-permgo]'); if (pg) { sendPerm(pg.dataset.permgo, pg.dataset.d); return; }
+  const g = e.target.closest('[data-askgo]'); if (g) { sendAsk(g.dataset.askgo, false); return; }
+  const k = e.target.closest('[data-askskip]'); if (k) { sendAsk(k.dataset.askskip, true); return; }
+  const o = e.target.closest('[data-goto]'); if (o) { location.hash = '#/t/' + encodeURIComponent(o.dataset.goto); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('.askbox') && e.target.tagName === 'INPUT') sendAsk(e.target.closest('.askbox').dataset.ask, false);
+});
+const R = () => (S && S.runs) || null;
+function activeRunFor(t) {
+  const r = R(); if (!r) return false;
+  return (r.current && r.current.taskId === t.id) || r.queue.some((q) => q.taskId === t.id);
+}
+function runBadge(t) {
+  const r = R(); const b = r && r.byTask[t.id];
+  if (b && (b.state === 'running' || b.state === 'queued')) return `<span class="badge-run">&#9679; ${b.state === 'queued' ? 'queued' : 'running'}</span>`;
+  return '';
+}
+function fmtDur(ms) { const s = Math.max(0, Math.round(ms / 60 / 1000 * 60)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function renderRunbar() {
+  const bar = $('#runbar'), r = R();
+  const running = (r && r.running) || [];
+  if (!running.length && !(r && r.queue.length)) { bar.style.display = 'none'; return; }
+  bar.style.display = '';
+  const one = (c) => `<div class="top"><span class="spin"></span><b>${esc(c.label)}</b><span class="chip">running <span class="el" data-start="${c.startedAt}">${fmtDur(Date.now() + offset - c.startedAt)}</span></span>${c.liveTokens ? `<span class="chip">${fmtTok(c.liveTokens)} tokens</span>` : ''}<button class="btn danger" style="margin-left:auto;padding:4px 12px" data-act="stop" data-run="${esc(c.id)}">Stop</button></div>
+    <pre aria-label="Latest steps">${esc((c.log || []).slice(-3).join('\n') || 'starting…')}</pre>`;
+  const q = r.queue.map((x) => `<div class="top" style="margin-top:8px"><span class="chip">queued</span><b style="font-weight:600">${esc(x.label)}</b>${x.waitReason ? `<span style="color:var(--muted);font-size:12px">${esc(x.waitReason)}</span>` : ''}<button class="btn" style="margin-left:auto;padding:2px 10px" data-act="stop" data-run="${esc(x.id)}">Cancel</button></div>`).join('');
+  bar.innerHTML = running.map(one).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">') + q;
+}
+function tickRunbar() { document.querySelectorAll('.el[data-start]').forEach((el) => { el.textContent = fmtDur(Date.now() + offset - Number(el.dataset.start)); }); }
+let projKey = '';
+const fmtTok = (n) => { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : String(n); };
+const fmtUsd = (n) => '$' + (Number(n) || 0).toFixed(2);
+function untilTxt(sec) {
+  const ms = sec * 1000 - Date.now(); if (ms <= 0) return 'resetting';
+  const m = Math.round(ms / 60000); if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60); if (h < 48) return h + 'h ' + (m % 60) + 'm';
+  return Math.round(h / 24) + ' days';
+}
+function meter(label, leftPct, sub) {
+  const l = Math.max(0, Math.min(100, Math.round(leftPct)));
+  return `<div class="meter"><div class="mt"><span>${esc(label)}</span><b>${l}% left</b></div><div class="bar"><i class="${l <= 15 ? 'low' : l <= 40 ? 'mid' : ''}" style="width:${l}%"></i></div>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+function planWin(w) {
+  if (!w || typeof w.utilization !== 'number') return null;
+  if (w.resetsAt && w.resetsAt * 1000 <= Date.now()) return { left: 100, reset: true };
+  const used = w.utilization > 1 ? w.utilization / 100 : w.utilization;
+  return { left: Math.max(0, Math.min(100, Math.round((1 - used) * 100))), reset: false };
+}
+function renderUsage() {
+  const r = R(), u = r && r.usage, el = $('#usage');
+  if (!u) { el.innerHTML = '<div class="empty">No usage data yet.</div>'; return; }
+  let h = '';
+  const rt = u.rate;
+  if (rt && rt.fiveHour) { const w = planWin(rt.fiveHour); h += meter('Plan: 5-hour limit', w.left, w.reset ? 'window has reset' : `resets in ${untilTxt(rt.fiveHour.resetsAt)}`); }
+  if (rt && rt.sevenDay) { const w = planWin(rt.sevenDay); h += meter('Plan: weekly limit', w.left, w.reset ? 'window has reset' : `resets in ${untilTxt(rt.sevenDay.resetsAt)}`); }
+  if (rt) h += `<small style="display:block;color:var(--muted);font-size:11px;margin:-4px 0 8px">Plan numbers come from Claude and update whenever a run starts (last: ${ago(rt.at)}). They include your other Claude use too.</small>`;
+  else h += '<div class="hint" style="margin:0 0 10px">Plan limits (% left) appear after the first run, if you sign in to Claude with a subscription. With an API key only token and cost totals are shown.</div>';
+  if (u.dailyBudgetUsd) h += meter('Daily budget (' + fmtUsd(u.dailyBudgetUsd) + ')', (1 - (u.today.costUsd + 0) / u.dailyBudgetUsd) * 100, `${fmtUsd(u.today.costUsd)} spent by dashboard runs today`);
+  h += `<div class="ustat"><span>Running now</span><b>${u.live ? fmtTok(u.live) + ' tokens' : '—'}</b></div>
+    <div class="ustat"><span>Today (${u.today.runs} runs)</span><b>${fmtTok(u.today.tokens)} · ${fmtUsd(u.today.costUsd)}</b></div>
+    <div class="ustat"><span>Last 7 days (${u.week.runs} runs)</span><b>${fmtTok(u.week.tokens)} · ${fmtUsd(u.week.costUsd)}</b></div>
+    <small style="display:block;color:var(--muted);font-size:11px;margin-top:6px">Tokens = input + output + cached. Cost is an estimate at list price.</small>`;
+  el.innerHTML = h;
+}
+function renderProjModal() {
+  $('#projList').innerHTML = (S.projectInfo || []).length ? (S.projectInfo || []).map((p) => `<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span style="color:var(--muted)">${esc(p.stack || '')} &middot; QA: ${esc(p.qa)}${p.seo ? ' &middot; SEO' : ''}</span><button class="btn" style="margin-left:auto" data-rmproj="${esc(p.name)}">Remove</button></div>`).join('') : '<div style="color:var(--muted)">No projects yet.</div>';
+  $('#apFolders').innerHTML = (S.candidates || []).map((c) => `<option value="${esc(c.path)}">${esc(c.name)} (${esc(c.preset)})</option>`).join('');
+  $('#apPreset').innerHTML = (S.presets || ['generic']).map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+}
+$('#addProjBtn').addEventListener('click', () => { $('#apErr').textContent = ''; apReset(); renderProjModal(); $('#projModal').classList.add('show'); });
+let apOk = false;
+function apReset() { apOk = false; $('#apGo').disabled = true; $('#apInfo').innerHTML = ''; }
+async function apCheck() {
+  const p = $('#apPath').value.trim(); $('#apErr').textContent = ''; apReset();
+  if (!p) { $('#apErr').textContent = 'Enter the full path of the project folder.'; return; }
+  const r = await post('/api/project/inspect', { path: p, name: $('#apName').value.trim() || undefined });
+  if (!r.ok) { $('#apInfo').innerHTML = '<span style="color:var(--bad,#ff5470)">&#10007; ' + esc(r.error || 'Cannot use this folder.') + '</span>'; return; }
+  apOk = true; $('#apGo').disabled = false;
+  if (!$('#apName').value.trim()) $('#apName').value = r.name;
+  $('#apPreset').value = r.preset;
+  $('#apInfo').innerHTML = '<div style="color:var(--ok,#39ff7a)">&#10003; Folder found: ' + esc(r.real) + (r.isGit ? ' (git repository)' : '') + '. Detected type: <b>' + esc(r.preset) + '</b>.</div>' + (r.warnings || []).map((w) => '<div style="color:var(--muted)">&bull; ' + esc(w) + '</div>').join('');
+}
+$('#apCheck').addEventListener('click', apCheck);
+$('#apBrowse').addEventListener('click', async () => {
+  const b = $('#apBrowse'); b.disabled = true; b.textContent = 'Waiting…'; $('#apErr').textContent = '';
+  const r = await post('/api/project/browse', {});
+  b.disabled = false; b.textContent = 'Browse…';
+  if (r.ok) { $('#apPath').value = r.path; $('#apName').value = ''; await apCheck(); }
+  else if (!r.cancelled) $('#apErr').textContent = r.error || 'Could not open the folder dialog.';
+});
+$('#apPath').addEventListener('change', apCheck);
+$('#apPath').addEventListener('input', apReset);
+$('#apName').addEventListener('input', () => { if (apOk) apReset(); });
+$('#apGo').addEventListener('click', async () => {
+  const body = { path: $('#apPath').value.trim(), name: $('#apName').value.trim() || undefined, preset: $('#apPreset').value, qa: $('#apQa').value || undefined, seo: $('#apSeo').checked || undefined };
+  const r = await post('/api/project/add', body);
+  if (r.ok) { $('#apPath').value = ''; $('#apName').value = ''; apReset(); toast('Project added: ' + r.name); await refresh(); renderProjModal(); } else { $('#apErr').textContent = r.error || 'Could not add the project.'; }
+});
+// One-click add: choose the folder, ShipGate checks it and adds it with the detected type. Options stay in "Paste a path or change options".
+async function quickAdd(errBox) {
+  const r = await post('/api/project/browse', {});
+  if (!r.ok) { if (!r.cancelled) { errBox.textContent = r.error || 'Could not open the folder dialog.'; $('#apAdv').open = true; } return false; }
+  const a = await post('/api/project/add', { path: r.path });
+  if (!a.ok) { errBox.textContent = a.error || 'Could not add that folder.'; return false; }
+  errBox.textContent = ''; toast('Project added: ' + a.name); await refresh(); return a.name;
+}
+$('#apQuick').addEventListener('click', async () => { const n = await quickAdd($('#apErr')); if (n) { renderProjModal(); } });
+$('#wcBrowse').addEventListener('click', async () => {
+  const n = await quickAdd($('#wcErr'));
+  if (n) { $('#welcomeModal').classList.remove('show'); $('#newModal').classList.add('show'); setTimeout(() => $('#newText').focus(), 50); }
+});
+$('#wcPaste').addEventListener('click', (e) => { e.preventDefault(); $('#welcomeModal').classList.remove('show'); renderProjModal(); $('#apAdv').open = true; $('#projModal').classList.add('show'); });
+let welcomed = false;
+function maybeWelcome() { if (!welcomed && S && Array.isArray(S.projects) && !S.projects.length) { welcomed = true; $('#welcomeModal').classList.add('show'); } }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-rmproj]'); if (!b) return;
+  if (!confirm('Remove "' + b.dataset.rmproj + '" from ShipGate? Its folder and files are not touched.')) return;
+  const r = await post('/api/project/remove', { name: b.dataset.rmproj });
+  if (r.ok) { await refresh(); renderProjModal(); } else toast(r.error || 'Could not remove it.', { bad: true });
+});
+function pickedProjects() { return [...document.querySelectorAll('#newProject input:checked')].map((i) => i.value); }
+function updateProjPick() {
+  const picked = pickedProjects();
+  document.querySelectorAll('#newProject label').forEach((l) => {
+    const i = l.querySelector('input'); const idx = picked.indexOf(i.value);
+    l.classList.toggle('on', idx >= 0);
+    l.querySelector('.pri').textContent = idx === 0 && picked.length > 1 ? 'main' : '';
+  });
+  $('#projHint').textContent = picked.length > 1 ? `Several projects: the scope doc is saved under ${picked[0]} (the first one you ticked) and lists all of them.` : picked.length === 1 ? 'Tick more than one project if the task touches several.' : 'Tick at least one project.';
+}
+document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('#newProject')) updateProjPick(); });
+function renderSidebar() {
+  renderUsage();
+  const r = R();
+  $('#noclaude').classList.toggle('show', !!(r && !r.claude.found));
+  const key = (S.projects || []).join(',');
+  if (key !== projKey) { projKey = key; 
+    $('#newProject').innerHTML = !(S.projects || []).length ? '<div style="color:var(--muted);font-size:13px">No projects yet. Add one with the button below.</div>' : (S.projects || []).map((p, i) => `<label><input type="checkbox" value="${esc(p)}" ${i === 0 ? 'checked' : ''}><span>${esc(p)}</span><span class="pri"></span></label>`).join(''); updateProjPick(); }
+  renderModels();
+  if (r) { $('#optShow').checked = r.config.qaHeadless === false; document.querySelectorAll('[data-bf]').forEach((c) => { c.checked = !!(r.config.browserFor ? r.config.browserFor[c.dataset.bf] : true); }); $('#optAdvance').checked = !!r.config.autoAdvance; $('#optApprove').checked = !!r.config.autoRunAfterApprove; $('#optReject').checked = !!r.config.autoReviseAfterReject; }
+  const busy = !!(r && !r.claude.found);
+  $('#newGo').disabled = busy;
+}
+
+function taskPipe(t) {
+  if (t.status === 'DONE') return '';
+  const p = PHASE[t.phase] || PHASE.writing;
+  const busy = !!(t.runKind || Object.values(t.live || {}).some((l) => l.busy));
+  return '<div class="pipe">' + STEPS.map((n, i) => `<i class="${t.phase === 'done' || i < p.step ? 'done' : i === p.step ? (p.fail ? 'fail' : p.wait ? 'wait' : busy ? 'run' : 'cur') : ''}" title="${n}"></i>`).join('') + '</div>';
+}
+function taskNow(t) {
+  if (t.status === 'DONE') return '';
+  const p = PHASE[t.phase] || PHASE.writing;
+  const busyRole = ROLES.find((r) => t.live && t.live[r] && t.live[r].busy);
+  if (busyRole) return `<div class="now"><b>${esc(INFO[busyRole].name)}</b> ${esc((t.live[busyRole].lastAction && t.live[busyRole].lastAction.summary) || 'working…')}</div>`;
+  if (t.runKind) return `<div class="now"><b>${esc({ develop: 'Developer', review: 'Reviewer', seo: 'SEO Checker', qa: 'QA Tester', revise: 'Analyst' }[t.runKind] || 'Agent')}</b> starting…</div>`;
+  return `<div class="now">${esc(p.label)}${p.wait ? ' — waiting for you' : ''}</div>`;
+}
+
+const pinfo = (n) => ((S.projectInfo || []).find((p) => p.name === n)) || null;
+const involvedOf = (t) => [...new Set([t.project, ...(t.affected || [])])].map(pinfo).filter(Boolean);
+// true when every project of the ticket is tested by hand (or not at all): there is no browser QA run for it
+const androidOnly = (t) => { const ps = involvedOf(t); return ps.length > 0 && ps.every((p) => p.qa !== 'browser'); };
+const noSeo = (t) => !involvedOf(t).some((p) => p.seo);
+const NEEDS = ['awaiting', 'wait-dev', 'wait-review', 'wait-qa', 'review-failed', 'seo-failed', 'qa-failed'];
+function bucket(t) {
+  if (t.status === 'DONE') return 'done';
+  if (t.status === 'ON HOLD') return 'hold';
+  if (t.runKind || ROLES.some((r) => t.live && t.live[r] && t.live[r].busy)) return 'working';
+  if (t.phase === 'rejected') return 'rejected';
+  if (NEEDS.includes(t.phase)) return 'needs';
+  return 'working';
+}
+const CTA = { hold: 'On hold: resume when ready', awaiting: 'Approve or reject the scope', 'wait-dev': 'Start the Developer', 'wait-review': 'Start the Reviewer', 'wait-qa': 'Start QA', 'seo-failed': 'SEO check found problems: comment and send back', 'review-failed': 'Review found problems: comment and send back', 'qa-failed': 'QA failed: comment and send back', rejected: 'Rejected: revise the scope', writing: 'Analyst is writing the scope' };
+const WEIGHT = { needs: 0, working: 1, rejected: 2, hold: 3, done: 4 };
+function taskCard(t) {
+  const b = bucket(t);
+  const busyRole = ROLES.find((r) => t.live && t.live[r] && t.live[r].busy);
+  let stage;
+  if ((S.asks || []).some((a) => a.taskId === t.id)) stage = '<span class="tc-ask">QA is waiting for your answer</span>';
+  else if (busyRole) stage = `<span class="spin" style="width:10px;height:10px;border-width:2px"></span><b>${esc(t.runKind === 'seo' ? 'SEO Checker' : INFO[busyRole].name)}</b> ${esc((t.live[busyRole].lastAction && t.live[busyRole].lastAction.summary) || 'working…')}`;
+  else if (t.runKind) stage = `<span class="spin" style="width:10px;height:10px;border-width:2px"></span><b>${esc({ develop: 'Developer', review: 'Reviewer', qa: 'QA Tester', seo: 'SEO Checker', revise: 'Analyst', scope: 'Analyst' }[t.runKind] || 'Agent')}</b> starting…`;
+  else if (b === 'done') stage = 'Finished' + (t.qaVerdict ? ' · ' + esc(t.qaVerdict.toLowerCase()) : '') + (t.seoVerdict ? ' · ' + esc(t.seoVerdict.toLowerCase()) : '');
+  else if (b === 'hold') stage = 'On hold' + (t.holdReason ? ' &middot; <span title="' + esc(t.holdReason) + '">' + esc(t.holdReason.slice(0, 90)) + (t.holdReason.length > 90 ? '…' : '') + '</span>' : '');
+  else if (t.phase === 'wait-qa' && androidOnly(t)) stage = 'Test by hand, then Mark DONE';
+  else stage = esc(CTA[t.phase] || (PHASE[t.phase] || PHASE.writing).label);
+  const u = R() && R().usage && R().usage.byTask[t.id];
+  return `<div class="tcw"><button class="tcard b-${b}" data-open="${esc(t.id)}" title="${esc(t.title)}">
+    <div class="tc-top"><span class="pill ${statusClass(t.status)}">${esc(t.status)}</span><span class="chip">${esc(t.project)}</span><span class="tc-age">${ago(t.mtime)}</span></div>
+    <div class="tc-title">${esc(t.title)}</div>
+    ${t.group ? `<div class="tc-group">&#128193; ${esc(t.group)}</div>` : ''}
+    ${taskPipe(t)}
+    <div class="tc-stage ${b === 'needs' && !busyRole ? 'cta' : ''}">${stage}</div>
+    <div class="tc-foot"><span>${t.stats.total} actions${t.reviewRounds > 1 ? ` &middot; <b style="${t.reviewRounds >= 3 ? 'color:var(--amber)' : ''}" title="Number of code reviews so far">review ${t.reviewRounds}x</b>` : ''}${branchChip(taskKeys(t)[0]) ? ' &middot; ' + branchChip(taskKeys(t)[0]) : ''}</span>${u ? `<span>${fmtTok(u.tokens)} tokens · ${fmtUsd(u.costUsd)}</span>` : ''}</div></button><button class="kebab" data-menu="${esc(t.id)}" aria-haspopup="menu" aria-expanded="false" aria-label="Ticket menu" title="More actions">&#8942;</button></div>`;
+}
+function renderBoard() {
+  const all = S.tasks;
+  const cnt = { needs: 0, working: 0, rejected: 0, hold: 0, done: 0 };
+  for (const t of all) cnt[bucket(t)]++;
+  const tileDefs = [['needs', 'Needs you', 'var(--amber)'], ['working', 'Working now', 'var(--blue)'], ['rejected', 'Rejected', 'var(--red)'], ['hold', 'On hold', '#64748b'], ['done', 'Done', 'var(--green)']];
+  $('#tiles').innerHTML = tileDefs.map(([k, n, c]) => `<button class="tile ${F.tab === k ? 'on' : ''}" style="--tc:${c}" data-tab="${k}"><b>${cnt[k]}</b><span>${n}</span></button>`).join('');
+  const tabDefs = [['active', 'Active', cnt.needs + cnt.working + cnt.rejected], ['needs', 'Needs you', cnt.needs], ['working', 'Working', cnt.working], ['rejected', 'Rejected', cnt.rejected], ['hold', 'On hold', cnt.hold], ['done', 'Done', cnt.done], ['all', 'All', all.length], ['archived', 'Archived', (S.archived || []).length], ['trash', 'Trash', (S.trash || []).length]];
+  $('#tabs').innerHTML = tabDefs.map(([k, n, c]) => `<button class="tab ${F.tab === k ? 'on' : ''}" data-tab="${k}">${n}<b>${c}</b></button>`).join('');
+  const pr = $('#fProject');
+  const plist = ['', ...(S.projects || [])];
+  if (pr.dataset.k !== plist.join(',')) { pr.dataset.k = plist.join(','); pr.innerHTML = plist.map((p) => `<option value="${esc(p)}">${p ? esc(p) : 'All projects'}</option>`).join(''); }
+  pr.value = F.project; $('#fGroup').checked = !!F.group;
+  const q = F.q.trim().toLowerCase();
+  const rows = all.filter((t) => {
+    const b = bucket(t);
+    if (F.tab === 'active' ? (b === 'done' || b === 'hold') : F.tab !== 'all' && b !== F.tab) return false;
+    if (F.project && !(t.project === F.project || String(t.title + t.name).includes(F.project))) return false;
+    if (q && !(`${t.title} ${t.name} ${t.group || ''} ${t.project} ${t.status}`.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => WEIGHT[bucket(a)] - WEIGHT[bucket(b)] || b.mtime - a.mtime);
+  const el = $('#board');
+  if (F.tab === 'archived' || F.tab === 'trash') {
+    const L = (F.tab === 'trash' ? S.trash : S.archived) || [];
+    const hdr = F.tab === 'trash' ? '<p style="color:var(--muted);margin:0 0 10px">Deleted tickets stay here until you delete them forever. Restore puts the scope doc back on the board.</p>' : '<p style="color:var(--muted);margin:0 0 10px">Archived tickets are hidden from the board and from every count. Restore brings them back.</p>';
+    el.innerHTML = hdr + (L.length ? L.map((x) => `<div class="stash"><b>${esc(x.title)}<br><small>${esc(x.project)}${x.name.includes('/') ? ' / ' + esc(x.name.split('/').slice(0, -1).join('/')) : ''} &middot; ${ago(x.at)}</small></b><button class="btn" data-restore="${F.tab === 'trash' ? 'trash' : 'archive'}" data-rel="${esc(x.rel)}">Restore</button>${F.tab === 'trash' ? `<button class="btn danger" data-purge="${esc(x.rel)}">Delete forever</button>` : ''}</div>`).join('') : '<div class="card empty" style="padding:30px;text-align:center">Nothing here.</div>');
+    return;
+  }
+  if (!all.length) { el.innerHTML = '<div class="card empty" style="padding:30px;text-align:center">No tickets yet.<br>Click <b>+ New task</b> to start one, or run <code>/scope</code> in Claude Code.</div>'; return; }
+  if (!rows.length) { el.innerHTML = `<div class="card empty" style="padding:30px;text-align:center">No tickets match these filters.${F.tab !== 'all' ? ' <button class="btn" data-tab="all">Show all</button>' : ''}</div>`; return; }
+  if (!F.group) { el.innerHTML = `<div class="grid">${rows.map(taskCard).join('')}</div>`; return; }
+  const groups = new Map();
+  for (const t of rows) { const k = t.group ? `${t.project}/${t.group}` : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  const order = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : Math.min(...groups.get(a).map((t) => WEIGHT[bucket(t)])) - Math.min(...groups.get(b).map((t) => WEIGHT[bucket(t)]))));
+  const nat = (x, y) => String(x.name).localeCompare(String(y.name), undefined, { numeric: true, sensitivity: 'base' });
+  for (const [k, list] of groups) if (k !== '') list.sort(nat); // inside a folder: stage 01, 02, 03 … in order
+  const hasFolders = order.some((k) => k !== '');
+  el.innerHTML = order.map((k) => {
+    const list = groups.get(k);
+    let head = '';
+    if (k) {
+      const [pj, ...gp] = k.split('/'); const gname = gp.join('/');
+      const inGroup = all.filter((t) => t.project === pj && t.group === gname);
+      const c = { done: 0, working: 0, needs: 0, rejected: 0, hold: 0 };
+      for (const t of inGroup) c[bucket(t)] = (c[bucket(t)] || 0) + 1;
+      const parts = [['done', 'done', 'var(--green)'], ['working', 'working', 'var(--blue)'], ['needs', 'waiting for you', 'var(--amber)'], ['rejected', 'rejected', 'var(--red)'], ['hold', 'on hold', '#64748b']];
+      const toWork = (c.working || 0) + (c.needs || 0);
+      const seg = parts.filter(([k]) => c[k]).map(([k, n, col]) => `<i style="width:${c[k] / inGroup.length * 100}%;background:${col}" title="${c[k]} ${n}"></i>`).join('');
+      const txt = [`<span><span class="dot" style="background:var(--green)"></span><b>${c.done || 0}</b> done</span>`, `<span><span class="dot" style="background:var(--blue)"></span><b>${toWork}</b> to work</span>`, c.rejected ? `<span><span class="dot" style="background:var(--red)"></span><b>${c.rejected}</b> rejected</span>` : '', c.hold ? `<span><span class="dot" style="background:#64748b"></span><b>${c.hold}</b> on hold</span>` : ''].join('');
+      head = `<div class="ghead"><h3>&#128193; ${esc(gname)}</h3><span class="chip">${esc(pj)}</span><div class="gprog" title="${inGroup.length} tickets">${seg}</div><small class="gcnt">${txt}</small></div>`;
+    } else if (hasFolders) head = `<div class="ghead"><h3>Single tickets</h3><small>${list.length}</small></div>`;
+    return `<div class="gsec">${head}<div class="grid">${list.map(taskCard).join('')}</div></div>`;
+  }).join('<div style="height:6px"></div>');
+}
+function renderCrumbs() {
+  const t = cur(); if (!t) return;
+  $('#crumbPath').textContent = `${t.project}${t.group ? ' / ' + t.group : ''}`;
+  const rows = S.tasks.slice().sort((a, b) => WEIGHT[bucket(a)] - WEIGHT[bucket(b)] || b.mtime - a.mtime);
+  const i = rows.findIndex((x) => x.id === t.id);
+  $('#prevBtn').disabled = i <= 0; $('#nextBtn').disabled = i < 0 || i >= rows.length - 1;
+  $('#prevBtn').dataset.open = i > 0 ? rows[i - 1].id : ''; $('#nextBtn').dataset.open = i >= 0 && i < rows.length - 1 ? rows[i + 1].id : '';
+}
+function renderHeader() {
+  const r = R(), u = r && r.usage;
+  const w5 = planWin(u && u.rate && u.rate.fiveHour), w7 = planWin(u && u.rate && u.rate.sevenDay);
+  const left = w5 ? w5.left : null;
+  $('#usageDot').className = left === null ? 'none' : left <= 15 ? 'low' : left <= 40 ? 'mid' : '';
+  $('#usageTxt').textContent = !w5 ? 'Usage' : w5.reset ? '5h limit: reset' : `5h limit: ${left}% left`;
+  $('#usageBtn').title = u && u.rate ? `5-hour: ${w5 ? (w5.reset ? 'window reset, 100% available' : w5.left + '% left') : 'n/a'}\nWeekly: ${w7 ? (w7.reset ? 'window reset' : w7.left + '% left') : 'n/a'}\nUpdated ${ago(u.rate.at)} (refreshes each time a run starts)` : 'Usage and plan limits';
+  const n = r && r.running ? r.running.length : 0, qn = r && r.queue ? r.queue.length : 0;
+  $('#runChip').style.display = n || qn ? '' : 'none';
+  $('#runChipTxt').textContent = `${n} running${qn ? ' · ' + qn + ' queued' : ''}`;
+  if ($('#usageModal').classList.contains('show')) renderUsage();
+}
+function renderScene() {
+  const t = cur();
+  const courier = $('#courier');
+  const gate = $('#gate'), ga = $('#gateActions'), flag = $('#flag');
+  for (const r of ROLES) {
+    const st = document.querySelector(`.station[data-role="${r}"]`);
+    const live = (t && t.live && t.live[r]) || S.live[r];
+    st.classList.toggle('busy', !!live.busy);
+    const txt = live.busy ? ((live.lastAction && live.lastAction.summary) || 'working…') : (t && PHASE[t.phase] && ownerRole(t.phase) === r ? 'waiting…' : 'idle');
+    st.querySelector('.bubble span').textContent = txt;
+  }
+  if (!t) { courier.classList.add('hidden'); gate.classList.remove('open', 'waiting'); ga.classList.remove('show'); flag.classList.remove('party'); return; }
+  const p = PHASE[t.phase] || PHASE.writing;
+  courier.classList.remove('hidden');
+  if (lastX !== null && lastX !== p.x) {
+    courier.classList.add('walking');
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(() => courier.classList.remove('walking'), 1550);
+  }
+  lastX = p.x;
+  courier.style.left = p.x + '%';
+  $('#cTag').textContent = t.name;
+  const stamp = $('#cStamp');
+  stamp.textContent = p.label; stamp.style.background = p.color;
+  gate.classList.toggle('open', p.step >= 2 && t.phase !== 'rejected');
+  gate.classList.toggle('waiting', t.phase === 'awaiting');
+  ga.classList.toggle('show', t.phase === 'awaiting');
+  flag.classList.toggle('party', t.phase === 'done');
+}
+function ownerRole(phase) {
+  return { writing: 'analyst', rejected: 'analyst', awaiting: null, hold: null, developing: 'developer', reviewing: 'reviewer', 'review-failed': 'developer', 'seo-failed': 'developer', qa: 'qa', 'qa-failed': 'developer', done: null }[phase] || null;
+}
+
+function renderPanel() {
+  const t = cur();
+  const el = $('#panel');
+  if (!t) { el.innerHTML = '<div class="empty">Select a task, or start one in Claude Code. Nothing is running yet.</div>'; return; }
+  const p = PHASE[t.phase] || PHASE.writing;
+  const steps = STEPS.map((n, i) => {
+    let c = '';
+    if (t.phase === 'done') c = 'done';
+    else if (i < p.step) c = 'done';
+    else if (i === p.step) c = p.fail ? 'fail' : 'cur';
+    return `<div class="step ${c}"><i></i>${n}</div>`;
+  }).join('');
+  const awaiting = t.phase === 'awaiting';
+  let hint = '';
+  if (t.phase === 'hold') hint = 'This task is <b>on hold</b>. No agent will touch it and no code changes happen.' + (t.holdReason ? ' Reason: ' + esc(t.holdReason) : '') + ' Click <b>Resume</b> when you are ready: it goes back to where it was (awaiting approval for older tasks).';
+  else if (awaiting) hint = 'The scope is ready. Read it (<b>View scope</b>), then <b>Approve</b> or <b>Reject</b>. No code changes happen until you approve.';
+  else if (t.phase === 'wait-dev' && t.status === 'APPROVED' && !activeRunFor(t)) hint = 'Approved. Waiting for you: click <b>Start Developer</b> below (or run <code>/implement ' + esc(t.name) + '</code> in Claude Code).';
+  else if (t.phase === 'wait-review') hint = 'The Developer finished the code. Check the changes if you like, then choose the next step below: <b>Start Reviewer</b>, send it back to the Developer, skip to QA, or mark it DONE.';
+  else if (t.phase === 'seo-failed') hint = `SEO check verdict: <b>${esc(t.seoVerdict)}</b>. See the "STAGE 3B - SEO REVIEW" table in the scope doc for the failing checks, then click <b>Comment &amp; back to Developer</b>, or <b>Start SEO check</b> to run it again.`;
+  else if (t.phase === 'wait-qa' && androidOnly(t)) hint = 'The code review passed' + (t.reviewVerdict ? ` (<b>${esc(t.reviewVerdict)}</b>)` : '') + '. This ticket only touches projects that are tested by hand: run the app yourself, tick through the checklist in the scope doc (Scope tab), then click <b>Mark DONE</b>. If something fails, use <b>Comment &amp; back to Developer</b>. There is no QA run for it.';
+  else if (t.phase === 'wait-qa') hint = 'The code review passed' + (t.reviewVerdict ? ` (<b>${esc(t.reviewVerdict)}</b>)` : '') + (t.seoVerdict ? `, SEO check: <b>${esc(t.seoVerdict)}</b>` : '') + '. ' + (t.seoVerdict ? '' : 'If this change touches pages, URLs, meta tags or redirects, click <b>Start SEO check</b> first. ') + 'Click <b>Start QA</b> when you are ready, or mark it DONE.';
+  else if (t.status === 'APPROVED') hint = activeRunFor(t) ? 'Approved. The Developer is working on it. It will stop when the code is written and wait for you before the review.' : `Approved, but nothing is running. Click <b>Run Developer now</b>, or run <code>/implement ${esc(t.name)}</code> in Claude Code <button class="btn" data-act="copy" style="padding:2px 10px;margin-left:6px">Copy</button>`;
+  else if (t.phase === 'rejected') hint = activeRunFor(t) ? 'Rejected. The Analyst is revising the scope using your comment. It will come back here for approval.' : 'Rejected. Your comment is saved in the scope doc. Run <code>/scope</code> with the same task to revise it.';
+  else if (t.phase === 'review-failed' && t.reviewRounds >= 3) hint = `Code review verdict: <b>${esc(t.reviewVerdict)}</b> after <b>${t.reviewRounds} reviews</b>. Starting with round 3 the Reviewer only blocks on Critical problems, so something serious is left. Read the latest findings; if you disagree or accept the risk, write an <b>Owner Decision</b> in a comment and click <b>Start QA</b> instead of another review.`;
+  else if (t.phase === 'review-failed') hint = `Code review verdict: <b>${esc(t.reviewVerdict)}</b>. See the scope doc for the issues, then click <b>Comment &amp; back to Developer</b> to tell it what to fix.`;
+  else if (t.phase === 'qa-failed' && t.qaVerdict === 'QA INCOMPLETE') hint = `QA verdict: <b>QA INCOMPLETE</b>. Some cases could not run (usually missing test data). Open the Scope tab to see what it needs, add it in <b>Settings &rarr; QA test data</b>, then click <b>Start QA</b> again.`;
+  else if (t.phase === 'qa-failed') hint = `QA verdict: <b>${esc(t.qaVerdict)}</b>. Click <b>Comment &amp; back to Developer</b> to tell it what to fix, or <b>Start QA</b> to re-run QA.`;
+  else if (t.phase === 'done') hint = 'All stages finished.' + (t.qaVerdict ? ` QA verdict: <b>${esc(t.qaVerdict)}</b>.` : '');
+  else if (t.phase === 'writing') hint = 'The Analyst is still writing this scope.';
+  let qa = '';
+  if (t.qa) qa = `<div class="qabox"><span class="pill s-DONE">PASS ${t.qa.pass}</span><span class="pill s-REJECTED">FAIL ${t.qa.fail}</span><span class="pill s-UNKNOWN">NOT RUN ${t.qa.notRun}</span><span class="pill s-AWAITING">MANUAL ${t.qa.manual}</span></div>`;
+  el.innerHTML = `<div class="panel-top"><div><h2>${esc(t.title)}</h2>
+      <div class="meta"><span class="pill ${statusClass(t.status)}">${esc(t.status)}</span><span class="chip">${esc(t.project)}</span>${taskChips(t)}<span class="chip">${t.stats.total} actions</span>${taskTok(t)}</div></div>
+      <div class="btns"><button class="btn" data-act="view">View scope</button>
+      ${awaiting ? '<button class="btn primary" data-act="approve">Approve</button><button class="btn danger" data-act="reject">Reject</button>' : ''}${t.status === 'ON HOLD' ? '<button class="btn primary" data-act="resume">Resume</button>' : (['AWAITING APPROVAL', 'APPROVED', 'IN REVIEW', 'REJECTED'].includes(t.status) && !activeRunFor(t) ? '<button class="btn" data-act="hold">Put on hold</button>' : '')}${runButtons(t)}</div></div>
+    <div class="steps">${steps}</div>${qa}${hint ? `<div class="hint">${hint}</div>` : ''}${stageBar(t)}${runInfo(t)}`;
+}
+
+function taskTok(t) {
+  const u = R() && R().usage && R().usage.byTask[t.id];
+  if (!u) return '';
+  const kinds = Object.entries(u.byKind).map(([k, v]) => `${({ develop: 'Developer', review: 'Reviewer', seo: 'SEO', qa: 'QA', scope: 'Analyst', revise: 'Analyst' })[k] || k} ${fmtTok(v)}`).join(' · ');
+  return `<span class="chip" title="${esc(kinds)}">${fmtTok(u.tokens)} tokens · ${fmtUsd(u.costUsd)}</span>`;
+}
+function runButtons(t) { return ''; }
+function stageBar(t) {
+  if (!['APPROVED', 'IN REVIEW', 'DONE'].includes(t.status)) return '';
+  if (activeRunFor(t)) return '<div class="stagebar"><small>A stage is running for this task. Stop it above to change stage.</small></div>';
+  const r = R(); const dis = !r || !r.claude.found ? 'disabled' : '';
+  const rec = { 'wait-dev': 'dev', 'wait-review': 'review', 'wait-qa': 'qa', 'review-failed': 'dev', 'seo-failed': 'dev', 'qa-failed': 'dev' }[t.phase];
+  const b = (act, label, key) => `<button class="btn ${rec === key ? 'primary' : ''}" data-act="${act}" ${dis}>${label}</button>`;
+  const dev = t.status === 'APPROVED' ? 'Start Developer' : 'Back to Developer';
+  return `<div class="stagebar"><small>Move this task to any stage. Nothing starts until you click.</small><div class="row">
+    ${t.status === 'APPROVED' ? b('runimpl', dev, 'dev') : ''}${t.status !== 'APPROVED' ? b('commentdev', 'Comment & back to Developer', 'dev') : ''}${b('runreview', t.status === 'DONE' ? 'Re-run Reviewer' : 'Start Reviewer', 'review')}${(noSeo(t) ? '' : b('runseo', t.seoVerdict ? 'Re-run SEO check' : 'Start SEO check', 'seo')) + (androidOnly(t) ? '' : b('runqa', t.status === 'DONE' ? 'Re-run QA' : 'Start QA', 'qa'))}${t.status !== 'DONE' ? '<button class="btn" data-act="markdone">Mark DONE</button>' : ''}<button class="btn" data-act="comment">Comment…</button></div></div>`;
+}
+function runInfo(t) {
+  const r = R(); const b = r && r.byTask[t.id];
+  if (!b || b.state === 'queued' || b.state === 'running') return '';
+  const bad = b.state !== 'done';
+  const names = { scope: 'Scope run', revise: 'Scope revision', develop: 'Developer run', implement: 'Developer run', review: 'Reviewer run', qa: 'QA run' };
+  const bits = [names[b.kind] || b.kind, b.state.toUpperCase(), b.numTurns ? b.numTurns + ' turns' : '', b.tokens ? fmtTok(b.tokens.total) + ' tokens (' + fmtTok(b.tokens.output) + ' written)' : '', b.mainModel ? b.mainModel.replace(/^claude-/, '') : '', typeof b.ctxPct === 'number' ? 'context ' + b.ctxPct + '% full' : '', typeof b.costUsd === 'number' ? '$' + b.costUsd.toFixed(2) : ''].filter(Boolean).join(' · ');
+  const txt = bad ? (b.error || b.resultText || '') : (b.resultText || '');
+  const cov = b.coverage ? ` &middot; <b>${b.coverage.tested} of ${b.coverage.planned} test cases have a result</b>${b.attempt > 1 ? ' (follow-up run ' + (b.attempt - 1) + ')' : ''}` : '';
+  return `<div class="runinfo ${bad || b.warning ? 'bad' : ''}"><b>Last automatic run:</b> ${esc(bits)}${cov}${b.warning ? `<div class="rt">${esc(b.warning)}</div>` : ''}${txt ? `<div class="rt">${esc(String(txt).slice(0, 500))}</div>` : ''}</div>`;
+}
+
+function renderAgents() {
+  const t = cur();
+  $('#agents').innerHTML = ROLES.map((r) => {
+    const i = INFO[r], live = (t && t.live && t.live[r]) || S.live[r];
+    const rs = t ? t.stats.roles[r] : null;
+    const count = rs ? rs.count : 0;
+    const last = live.busy && live.lastAction ? live.lastAction.summary : rs && rs.last ? rs.last.summary : 'No actions yet';
+    const tools = rs ? Object.entries(rs.tools).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<span class="chip">${esc(k)} <b>${v}</b></span>`).join('') : '';
+    return `<div class="card agent ${live.busy ? 'busy' : ''}" style="--rc:${i.color}">
+      <div class="nm"><span style="color:${i.color}">&#9679;</span>${i.name}<span class="live">${live.busy ? 'WORKING' : 'idle'}</span></div>
+      <div class="big">${count}<small>actions</small></div>
+      <div class="last">${esc(last)}</div><div class="tools">${tools}</div></div>`;
+  }).join('');
+}
+
+function renderFeed() {
+  const el = $('#feed');
+  const mine = S.feed.filter((e) => e.taskId === sel);
+  const feed = mine.length ? mine : S.feed.filter((e) => !e.taskId && cur() && e.project === cur().project);
+  if (!feed.length) { el.innerHTML = '<li class="empty">No actions recorded for this ticket yet. They appear here live once the agents start working.</li>'; return; }
+  el.innerHTML = feed.map((e) => {
+    const i = INFO[e.role] || { name: e.role, color: '#8a93a6' };
+    return `<li><time>${hhmmss(e.ts)}</time><span class="rb" style="background:${i.color}">${esc(i.name)}</span><span class="sm" title="${esc(e.summary)}">${esc(e.summary)}</span><span class="pj">${esc(e.project || '')}</span></li>`;
+  }).join('');
+}
+
+/* ---------- actions ---------- */
+let toastTimer = null;
+/* ---- ticket tabs + side column ---- */
+let dtab = null, dtabFor = null, scopeKey = '';
+function defaultTab(t) { return activeRunFor(t) ? 'agents' : t.phase === 'awaiting' ? 'scope' : 'chat'; }
+function setTab(n) {
+  dtab = n;
+  document.querySelectorAll('#dtabs [data-dtab]').forEach((b) => { const on = b.dataset.dtab === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.dpane').forEach((p) => { p.hidden = p.id !== 'pane-' + n; });
+  if (n === 'scope') loadScope(true);
+  if (n === 'changes') ticketGitSync(true);
+}
+function renderTabs() {
+  const t = cur(); if (!t) return;
+  if (dtabFor !== t.id) { dtabFor = t.id; scopeKey = ''; setTab(defaultTab(t)); }
+  const r = R();
+  const run = activeRunFor(t);
+  $('#tbAgents').textContent = run ? 'LIVE' : '';
+  $('#tbChat').textContent = CHAT.id === t.id && CHAT.messages.length ? Math.ceil(CHAT.messages.length / 2) : '';
+  $('#tbFeed').textContent = t.stats && t.stats.total ? t.stats.total : '';
+  const dirtyN = taskKeys(t).reduce((n, k) => n + ((gitOv[k] && gitOv[k].dirty) || 0), 0);
+  $('#tbChanges').textContent = dirtyN || '';
+  if (dtab === 'changes' && typeof ticketGit !== 'undefined' && ticketGit) ticketGitSync(false, true);
+  if (dtab === 'scope') loadScope(false);
+}
+async function loadScope(force) {
+  const t = cur(); if (!t) return;
+  const key = [t.id, t.status, t.phase, t.mtime].join('|');
+  if (!force && key === scopeKey) return;
+  scopeKey = key;
+  $('#scopeFile').textContent = 'docs/task-scope/' + t.id + '.md';
+  try {
+    const j = await (await fetch('/api/doc?id=' + encodeURIComponent(t.id))).json();
+    if (cur() && cur().id === t.id) { const box = $('#scopeBody'); const top = box.scrollTop; box.innerHTML = j.text ? md(j.text) : '<p>Could not load the document.</p>'; box.scrollTop = top; }
+  } catch (e) { $('#scopeBody').innerHTML = '<p>Could not load the document.</p>'; }
+}
+function ago2(ts) { return ts ? ago(ts) : '-'; }
+function renderSide() {
+  const t = cur(); if (!t) return;
+  $('#sideAgents').innerHTML = ROLES.map((r) => {
+    const i = INFO[r], live = (t.live && t.live[r]) || S.live[r];
+    const rs = t.stats.roles[r];
+    const last = live.busy && live.lastAction ? live.lastAction.summary : rs && rs.last ? rs.last.summary : 'No actions yet';
+    const mk = { analyst: 'scope', developer: 'develop', reviewer: 'review', qa: 'qa' }[r], cm = R() && R().config && R().config.models, mv = (cm && cm[mk]) || (R() && R().config && R().config.model) || 'default';
+    return `<div class="srow ${live.busy ? 'busy' : ''}" style="--rc:${i.color}"><i class="dot"></i><div class="st"><div class="nm">${i.name}<span class="mtag">${esc(mv)}</span><small>${live.busy ? 'WORKING' : (rs ? rs.count : 0) + ' actions'}</small></div><div class="ls">${esc(last)}</div></div></div>`;
+  }).join('');
+  const u = R() && R().usage && R().usage.byTask[t.id];
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  $('#sideInfo').innerHTML = [
+    row('Status', esc(t.status)),
+    row('Stage', esc((PHASE[t.phase] || {}).label || t.phase)),
+    t.holdReason ? row('Hold reason', esc(t.holdReason)) : '',
+    row('Project', esc(t.project)),
+    t.group ? row('Folder', esc(t.group)) : '',
+    row('Created', ago2(t.createdAt)),
+    row('Updated', ago2(t.mtime)),
+    row('Actions', t.stats.total),
+    u ? row('Tokens', fmtTok(u.tokens) + ' &middot; ' + fmtUsd(u.costUsd)) : '',
+    t.reviewVerdict ? row('Review', esc(t.reviewVerdict) + (t.reviewRounds > 1 ? ' (round ' + t.reviewRounds + ')' : '')) : '',
+    t.seoVerdict ? row('SEO', esc(t.seoVerdict)) : '',
+    t.qaVerdict ? row('QA', esc(t.qaVerdict)) : '',
+  ].join('');
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-dtab]'); if (b) setTab(b.dataset.dtab); });
+
+/* ---- Discuss chat ---- */
+let CHAT = { id: null, messages: [], asking: false }, chatKey = '', chatBusy = false, chatLoadedFor = null;
+const CHIPS = ['Explain this scope in simple words', 'What are the risks of this change?', 'Which files will be changed and why?', 'Is there a simpler or safer way?', 'What does the review / QA result mean?'];
+async function loadChat(id) {
+  try { const j = await (await fetch('/api/chat?id=' + encodeURIComponent(id))).json(); if (j && j.messages && cur() && cur().id === id) { CHAT = j; drawChat(true); } } catch (e) { /* ignore */ }
+}
+function renderChat() {
+  const t = cur(); if (!t) return;
+  const r = R();
+  const oldSrv = !!(r && r.chatRev === undefined);
+  $('#chatOld').hidden = !oldSrv;
+  const key = t.id + '|' + (r ? r.chatRev : 0) + '|' + (r && r.asking ? r.asking.join(',') : '');
+  if (key !== chatKey) { chatKey = key; loadChat(t.id); }
+  if (chatLoadedFor !== t.id) { chatLoadedFor = t.id; $('#chatIn').value = ''; CHAT = { id: t.id, messages: [], asking: false }; drawChat(true); }
+}
+function chatAsking() {
+  const t = cur(), r = R(); if (!t) return false;
+  return !!(r && r.asking && r.asking.includes(t.id));
+}
+const CHANGE_CHIPS = ['Why was this changed?', 'Explain this change in simple words', 'Could this break anything?', 'What if we did it differently?'];
+function chatBubbles(ms, withActions) {
+  const off = (CHAT.messages || []).length - ms.length;
+  return ms.map((m, k) => {
+    const i = k + off;
+    if (m.role === 'user') return `<div class="m u">${m.ref ? `<span class="ref">re: ${esc(m.ref)}</span>` : ''}${esc(m.text)}</div>`;
+    if (m.state === 'thinking') return `<div class="m a"><div class="think"><i></i><span>Reading the scope and code${m.note ? ' &middot; ' + esc(m.note) : '...'}</span></div></div>`;
+    const info = [m.model ? m.model.replace(/^claude-/, '') : '', m.tokens ? fmtTok(m.tokens) + ' tokens' : '', m.costUsd ? '~' + fmtUsd(m.costUsd) : ''].filter(Boolean).join(' · ');
+    return `<div class="m a${m.state === 'error' ? ' err' : ''}">${m.state === 'error' ? esc(m.text) : md(m.text)}${m.state === 'done' ? `<div class="meta">${withActions ? `<button data-chatact="feedback" data-i="${i}">Use as feedback</button>` : ''}<button data-chatact="copy" data-i="${i}">Copy</button><span>${esc(info)}</span></div>` : ''}</div>`;
+  }).join('');
+}
+function drawChat(stick) {
+  const box = $('#chatMsgs'); if (!box) return;
+  const asking = chatAsking();
+  $('#chatStop').hidden = !asking; $('#chatSend').disabled = asking || chatBusy;
+  const t = cur(); const ms = CHAT.messages || [];
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  box.innerHTML = chatBubbles(ms, true);
+  $('#chatChips').innerHTML = ms.length ? '' : CHIPS.map((c) => `<button data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#chatClear').hidden = !ms.length;
+  if (stick || near) box.scrollTop = box.scrollHeight;
+  if (typeof ticketGit !== 'undefined' && ticketGit) ticketGit.drawChatBox();
+}
+async function sendChat(text, ctx) {
+  const t = cur(); if (!t) return;
+  const q = (text != null ? text : $('#chatIn').value).trim(); if (q.length < 2 || chatBusy) return;
+  chatBusy = true; $('#chatSend').disabled = true;
+  CHAT.messages = [...(CHAT.messages || []), { role: 'user', text: q, ...(ctx && ctx.path ? { ref: ctx.path } : {}) }, { role: 'assistant', state: 'thinking', text: '' }]; drawChat(true);
+  if (text == null) $('#chatIn').value = '';
+  const r = await post('/api/ask', { id: t.id, question: q, ...(ctx ? { context: ctx } : {}) });
+  chatBusy = false; drawChat(false);
+  if (!r.ok) {
+    const old = !r.code && /not found/i.test(r.error || '');
+    const msg = old ? 'The dashboard server is an old version and does not know the Discuss chat yet. Close the dashboard window (or press Ctrl+C in it) and start it again, then refresh this page.' : (r.error || 'Could not ask.');
+    const ms = (CHAT.messages || []).filter((m) => m.state !== 'thinking');
+    ms.push({ role: 'assistant', state: 'error', text: msg }); CHAT.messages = ms; drawChat(true);
+  }
+  renderChat();
+}
+function useAsFeedback(i) {
+  const t = cur(); const m = (CHAT.messages || [])[i]; if (!t || !m) return;
+  const txt = m.text.length > 1800 ? m.text.slice(0, 1800) + '...' : m.text;
+  if (t.phase === 'awaiting') { openReject(); $('#rejectText').value = txt; }
+  else { openComment(false); $('#commentText').value = txt; }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-chatact],[data-chip]'); if (!b) return;
+  if (b.dataset.chip) { sendChat(b.dataset.chip); return; }
+  if (b.dataset.chatact === 'copy' && !document.querySelector('#pane-chat').contains(b)) { const m = (CHAT.messages || [])[Number(b.dataset.i)]; if (m) { try { navigator.clipboard.writeText(m.text); toast('Copied'); } catch (er) { toast('Copy failed', { bad: true }); } } return; }
+  const i = Number(b.dataset.i);
+  if (b.dataset.chatact === 'feedback') useAsFeedback(i);
+  else if (b.dataset.chatact === 'copy') { const m = (CHAT.messages || [])[i]; if (m) { try { navigator.clipboard.writeText(m.text); toast('Copied'); } catch (er) { toast('Copy failed', { bad: true }); } } }
+});
+$('#chatSend').onclick = () => sendChat();
+$('#chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
+$('#chatStop').onclick = async () => { const t = cur(); if (t) { const r = await post('/api/ask/stop', { id: t.id }); if (!r.ok) toast(r.error || 'Could not stop', { bad: true }); } };
+$('#chatClear').onclick = async () => { const t = cur(); if (!t || !confirm('Delete this conversation?')) return; const r = await post('/api/chat/clear', { id: t.id }); if (!r.ok) toast(r.error || 'Could not clear', { bad: true }); else { CHAT = { id: t.id, messages: [], asking: false }; drawChat(true); } };
+function toast(msg, opts = {}) {
+  const el = $('#toast');
+  el.className = 'toast show' + (opts.bad ? ' bad' : '');
+  el.innerHTML = `<span>${esc(msg)}</span>` + (opts.copy ? '<button id="toastCopy">Copy command</button>' : '');
+  if (opts.copy) $('#toastCopy').onclick = () => copyText(opts.copy);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.className = 'toast'), opts.copy ? 12000 : 4500);
+}
+function copyText(t) {
+  const done = () => toast('Copied: ' + t);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast(t));
+  else toast(t);
+}
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WF-UI': '1' }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) { return { error: 'Cannot reach the dashboard server.' }; }
+}
+async function approve() {
+  const t = cur(); if (!t) return;
+  const r = await post('/api/approve', { id: t.id });
+  if (r.ok && r.run) toast('Approved. The Developer is starting. It will wait for you before the review.');
+  else if (r.ok && r.runError) toast('Approved, but it could not start automatically: ' + r.runError, { bad: true, copy: r.command });
+  else if (r.ok) toast(`Approved. Click "Start Developer", or run in Claude Code: ${r.command}`, { copy: r.command });
+  else toast(r.error || 'Approve failed', { bad: true });
+  refresh();
+}
+let tgtId = null;
+const tgtTask = () => (tgtId && S.tasks.find((t) => t.id === tgtId)) || cur();
+function openReject(id) { tgtId = id || null; $('#rejectText').value = ''; $('#rejectErr').textContent = ''; $('#rejectModal').classList.add('show'); $('#rejectText').focus(); }
+async function doReject() {
+  const t = tgtTask(); if (!t) return;
+  const comment = $('#rejectText').value.trim();
+  if (comment.length < 3) { $('#rejectErr').textContent = 'Please write a short comment first.'; return; }
+  $('#rejectGo').disabled = true;
+  const r = await post('/api/reject', { id: t.id, comment, force: t.status !== 'AWAITING APPROVAL' });
+  $('#rejectGo').disabled = false;
+  if (r.ok) { $('#rejectModal').classList.remove('show'); toast(r.run ? 'Rejected. The Analyst is revising the scope with your comment.' : r.runError ? 'Rejected and saved, but it could not start the revision: ' + r.runError : 'Rejected. Your comment was saved in the scope doc.', r.runError ? { bad: true } : {}); }
+  else $('#rejectErr').textContent = r.error || 'Reject failed';
+  refresh();
+}
+function openHold(id) { tgtId = id || null; $('#holdText').value = ''; $('#holdErr').textContent = ''; $('#holdModal').classList.add('show'); $('#holdText').focus(); }
+async function doHold() {
+  const t = tgtTask(); if (!t) return;
+  const reason = $('#holdText').value.trim();
+  if (reason.length < 3) { $('#holdErr').textContent = 'Please write a short reason first.'; return; }
+  $('#holdGo').disabled = true;
+  const r = await post('/api/hold', { id: t.id, reason });
+  $('#holdGo').disabled = false;
+  if (r.ok) { $('#holdModal').classList.remove('show'); toast('Put on hold. Find it under the "On hold" tab.'); }
+  else $('#holdErr').textContent = r.error || 'Could not put on hold';
+  refresh();
+}
+async function doResume(id) {
+  const t = (id && S.tasks.find((x) => x.id === id)) || cur(); if (!t) return;
+  const r = await post('/api/resume', { id: t.id });
+  toast(r.ok ? 'Resumed. Status is back to ' + r.status + '.' : (r.error || 'Could not resume'), r.ok ? {} : { bad: true });
+  refresh();
+}
+async function viewDoc() {
+  const t = cur(); if (!t) return;
+  $('#docTitle').textContent = t.id;
+  $('#docBody').innerHTML = '<p>Loading…</p>';
+  $('#docModal').classList.add('show');
+  try {
+    const r = await fetch('/api/doc?id=' + encodeURIComponent(t.id));
+    const j = await r.json();
+    $('#docBody').innerHTML = j.text ? md(j.text) : '<p>Could not load the document.</p>';
+  } catch (e) { $('#docBody').innerHTML = '<p>Could not load the document.</p>'; }
+}
+async function refresh() { try { S = await (await fetch('/api/state')).json(); offset = S.now - Date.now(); render(); } catch (e) { /* ignore */ } }
+
+/* ---------- ticket three-dot menu ---------- */
+const TM = $('#tmenu');
+function closeMenu() { TM.classList.remove('show'); document.querySelectorAll('.kebab[aria-expanded=true]').forEach((k) => k.setAttribute('aria-expanded', 'false')); }
+function openMenu(btn) {
+  const t = S.tasks.find((x) => x.id === btn.dataset.menu); if (!t) return;
+  if (TM.classList.contains('show') && TM.dataset.id === t.id) { closeMenu(); return; }
+  closeMenu();
+  const busy = !!activeRunFor(t) || (S.asks || []).some((a) => a.taskId === t.id);
+  const it = (act, label, cls) => `<button role="menuitem" data-m="${act}" ${cls ? 'class="' + cls + '"' : ''}>${label}</button>`;
+  const st = t.status, h = [];
+  if (busy) h.push('<div class="nt">An agent is working on this ticket. Stop it to delete, move or reject.</div>');
+  else {
+    if (st === 'APPROVED') h.push(it('run-develop', 'Start Developer'));
+    if (!['AWAITING APPROVAL', 'REJECTED', 'ON HOLD'].includes(st)) h.push(it('run-review', 'Start Reviewer')); if (!noSeo(t)) h.push(it('run-seo', 'Start SEO check')); if (!androidOnly(t)) h.push(it('run-qa', 'Start QA'));
+    if (h.length) h.push('<hr>');
+    if (st !== 'REJECTED') h.push(it('reject', 'Reject…'));
+    h.push(st === 'ON HOLD' ? it('resume', 'Resume') : it('hold', 'Put on hold…'), '<hr>', it('rename', 'Rename…'), it('move', 'Move to folder…'));
+  }
+  h.push(it('copy', 'Copy name'));
+  if (!busy) h.push('<hr>', it('archive', 'Archive'), it('delete', 'Delete (move to Trash)', 'dng'));
+  TM.innerHTML = h.join(''); TM.dataset.id = t.id; TM.classList.add('show'); btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect(), w = TM.offsetWidth, hh = TM.offsetHeight;
+  TM.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  TM.style.top = (r.bottom + hh + 8 > innerHeight ? Math.max(8, r.top - hh - 4) : r.bottom + 4) + 'px';
+  const f = TM.querySelector('button'); if (f) f.focus();
+}
+let fieldMode = null;
+function openField(mode, t) {
+  fieldMode = { mode, id: t.id };
+  const cur0 = t.name.split('/').pop(), grp = t.group || '';
+  $('#fieldTitle').textContent = mode === 'rename' ? 'Rename ticket' : 'Move to folder';
+  $('#fieldHelp').textContent = mode === 'rename' ? 'This renames the scope doc file. The title inside the doc stays as it is.' : 'Folder inside ' + t.project + ' (for example technical-seo). Leave empty to make it a single ticket. You can use a new folder name.';
+  $('#fieldText').value = mode === 'rename' ? cur0 : grp; $('#fieldErr').textContent = '';
+  $('#fieldModal').classList.add('show'); $('#fieldText').focus(); $('#fieldText').select();
+}
+async function doField() {
+  if (!fieldMode) return;
+  const v = $('#fieldText').value.trim();
+  if (fieldMode.mode === 'rename' && !v) { $('#fieldErr').textContent = 'Enter a name.'; return; }
+  $('#fieldGo').disabled = true;
+  const r = await post(fieldMode.mode === 'rename' ? '/api/ticket/rename' : '/api/ticket/move', fieldMode.mode === 'rename' ? { id: fieldMode.id, name: v } : { id: fieldMode.id, group: v });
+  $('#fieldGo').disabled = false;
+  if (r.ok) { $('#fieldModal').classList.remove('show'); toast(fieldMode.mode === 'rename' ? 'Renamed.' : 'Moved.'); if (sel === fieldMode.id && r.id && r.id !== sel) go(r.id); }
+  else $('#fieldErr').textContent = r.error || 'Could not save';
+  refresh();
+}
+async function menuAct(act, id) {
+  const t = S.tasks.find((x) => x.id === id); if (!t) return;
+  if (act === 'reject') openReject(id);
+  else if (act === 'hold') openHold(id);
+  else if (act === 'resume') doResume(id);
+  else if (act === 'rename' || act === 'move') openField(act, t);
+  else if (act === 'copy') copyText(t.name.split('/').pop());
+  else if (act.startsWith('run-')) {
+    const kind = act.slice(4), r = await post('/api/run', { id, kind });
+    toast(r.ok ? { develop: 'Developer', review: 'Reviewer', seo: 'SEO checker', qa: 'QA tester' }[kind] + ' started.' : (r.error || 'Could not start'), r.ok ? {} : { bad: true }); refresh();
+  } else if (act === 'archive' || act === 'delete') {
+    if (act === 'delete' && !window.confirm('Move "' + t.title + '" to the Trash? You can restore it from the Trash tab.')) return;
+    const r = await post('/api/ticket/' + act, { id });
+    toast(r.ok ? (act === 'delete' ? 'Moved to Trash. Restore it from the Trash tab.' : 'Archived. Find it under the Archived tab.') : (r.error || 'Failed'), r.ok ? {} : { bad: true });
+    if (r.ok && sel === id) go(null);
+    refresh();
+  }
+}
+$('#fieldGo').onclick = doField; $('#fieldCancel').onclick = () => $('#fieldModal').classList.remove('show');
+$('#fieldText').addEventListener('keydown', (e) => { if (e.key === 'Enter') doField(); });
+document.addEventListener('click', async (e) => {
+  const km = e.target.closest('[data-menu]');
+  if (km) { e.stopPropagation(); openMenu(km); return; }
+  const mi = e.target.closest('#tmenu [data-m]');
+  if (mi) { const id = TM.dataset.id; closeMenu(); menuAct(mi.dataset.m, id); return; }
+  if (!e.target.closest('#tmenu')) closeMenu();
+  const rs = e.target.closest('[data-restore]');
+  if (rs) { const r = await post('/api/ticket/restore', { kind: rs.dataset.restore, rel: rs.dataset.rel }); toast(r.ok ? 'Restored to the board.' : (r.error || 'Failed'), r.ok ? {} : { bad: true }); refresh(); return; }
+  const pg = e.target.closest('[data-purge]');
+  if (pg) { if (!window.confirm('Delete this ticket forever? This cannot be undone.')) return; const r = await post('/api/ticket/purge', { rel: pg.dataset.purge }); toast(r.ok ? 'Deleted forever.' : (r.error || 'Failed'), r.ok ? {} : { bad: true }); refresh(); }
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+window.addEventListener('scroll', closeMenu, true); window.addEventListener('resize', closeMenu);
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]');
+  if (open) { if (open.dataset.open) go(open.dataset.open); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { F.tab = tab.dataset.tab; saveF(); render(); return; }
+  const cl = e.target.closest('[data-close]');
+  if (cl) { cl.closest('.modal').classList.remove('show'); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'view') { setTab('scope'); window.scrollTo({ top: $('.dgrid').offsetTop - 80, behavior: 'smooth' }); }
+  else if (a === 'approve') approve();
+  else if (a === 'reject') openReject();
+  else if (a === 'hold') openHold();
+  else if (a === 'resume') doResume();
+  else if (a === 'copy') { const t = cur(); if (t) copyText('/implement ' + t.name); }
+  else if (a === 'stop') startStop(b.dataset.run);
+  else if (a === 'runimpl') startRun('develop');
+  else if (a === 'runreview') startRun('review');
+  else if (a === 'runseo') startRun('seo');
+  else if (a === 'runqa') startRun('qa');
+  else if (a === 'markdone') markDone();
+  else if (a === 'comment') openComment(false);
+  else if (a === 'commentdev') openComment(true);
+});
+async function startStop(id) { const r = await post('/api/stop', { runId: id }); if (!r.ok) toast(r.error || 'Could not stop', { bad: true }); else toast('Stopping…'); }
+async function startRun(kind) {
+  const t = cur(); if (!t) return;
+  const r = await post('/api/run', { id: t.id, kind });
+  const nm = { develop: 'Developer', review: 'Reviewer', seo: 'SEO checker', qa: 'QA tester' }[kind];
+  toast(r.ok ? `${nm} started.` : (r.error || 'Could not start'), r.ok ? {} : { bad: true });
+  refresh();
+}
+function openComment(toDev) {
+  const t = cur(); if (!t) return;
+  $('#commentTitle').textContent = 'Comment on: ' + t.title;
+  $('#commentText').value = ''; $('#commentErr').textContent = '';
+  $('#commentThen').value = toDev || ['review-failed', 'seo-failed', 'qa-failed'].includes(t.phase) ? 'develop' : t.phase === 'wait-qa' ? 'qa' : '';
+  $('#commentModal').classList.add('show'); $('#commentText').focus();
+}
+async function doComment() {
+  const t = cur(); if (!t) return;
+  const comment = $('#commentText').value.trim();
+  if (comment.length < 3) { $('#commentErr').textContent = 'Please write a short comment first.'; return; }
+  $('#commentGo').disabled = true;
+  const r = await post('/api/comment', { id: t.id, comment, then: $('#commentThen').value || null });
+  $('#commentGo').disabled = false;
+  if (r.ok) { $('#commentModal').classList.remove('show'); toast(r.run ? 'Comment saved. The next stage is starting.' : r.runError ? 'Comment saved, but the stage could not start: ' + r.runError : 'Comment saved in the scope doc.', r.runError ? { bad: true } : {}); }
+  else $('#commentErr').textContent = r.error || 'Could not save the comment';
+  refresh();
+}
+async function markDone() {
+  const t = cur(); if (!t) return;
+  if (!window.confirm('Mark "' + t.name + '" as DONE without running the remaining stages?')) return;
+  const r = await post('/api/done', { id: t.id });
+  toast(r.ok ? 'Marked DONE.' : (r.error || 'Could not mark done'), r.ok ? {} : { bad: true });
+  refresh();
+}
+$('#newGo').onclick = async () => {
+  const text = $('#newText').value.trim(), projects = pickedProjects();
+  $('#newErr').textContent = '';
+  if (!projects.length) { $('#newErr').textContent = 'Tick at least one project.'; return; }
+  if (text.length < 5) { $('#newErr').textContent = 'Describe the task first (at least a few words).'; return; }
+  $('#newGo').disabled = true;
+  const r = await post('/api/new', { project: projects[0], projects, text });
+  $('#newGo').disabled = false;
+  if (r.ok) { $('#newText').value = ''; $('#newModal').classList.remove('show'); toast('The Analyst is on it. The scope will appear on the board for your approval.'); refresh(); }
+  else $('#newErr').textContent = r.error || 'Could not start';
+};
+for (const [id, key] of [['#optApprove', 'autoRunAfterApprove'], ['#optReject', 'autoReviseAfterReject'], ['#optAdvance', 'autoAdvance']]) {
+  $(id).onchange = async (e) => { const r = await post('/api/config', { [key]: e.target.checked }); if (!r.ok) toast('Could not save the setting', { bad: true }); };
+}
+(function () {
+  let size = 16, full = false;
+  try { size = Number(localStorage.getItem('wfDocSize')) || 16; full = localStorage.getItem('wfDocFull') === '1'; } catch (e) { /* ignore */ }
+  const apply = () => { $('#docBody').style.setProperty('--rf', size + 'px'); $('#docDialog').classList.toggle('full', full); $('#docWide').textContent = full ? 'Exit full screen' : 'Full screen'; try { localStorage.setItem('wfDocSize', size); localStorage.setItem('wfDocFull', full ? '1' : '0'); } catch (e) { /* ignore */ } };
+  $('#docSmaller').onclick = () => { size = Math.max(12, size - 1); apply(); };
+  $('#docBigger').onclick = () => { size = Math.min(24, size + 1); apply(); };
+  $('#docWide').onclick = () => { full = !full; apply(); };
+  apply();
+})();
+$('#docClose').onclick = () => $('#docModal').classList.remove('show');
+$('#rejectCancel').onclick = () => $('#rejectModal').classList.remove('show');
+$('#rejectGo').onclick = doReject;
+$('#holdCancel').onclick = () => $('#holdModal').classList.remove('show');
+$('#holdGo').onclick = doHold;
+$('#commentGo').onclick = doComment;
+$('#commentCancel').onclick = () => $('#commentModal').classList.remove('show');
+$('#backBtn').onclick = () => go(null);
+$('#newBtn').onclick = () => { $('#newErr').textContent = ''; $('#newModal').classList.add('show'); $('#newText').focus(); };
+$('#brand').addEventListener('click', () => { document.querySelectorAll('.modal.show,.overlay.show').forEach((m) => m.classList.remove('show')); if (!location.hash || location.hash === '#/') { window.scrollTo(0, 0); } });
+$('#discussBtn').onclick = () => { setTab('chat'); $('#chatIn').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('#scopePop').onclick = () => viewDoc();
+$('#usageBtn').onclick = () => { renderUsage(); $('#usageModal').classList.add('show'); };
+$('#qaDataSave').onclick = async () => { const r = await post('/api/qa-data', { text: $('#qaData').value }); $('#qaDataMsg').textContent = r.ok ? 'Saved.' : (r.error || 'Could not save'); if (r.ok) toast('QA test data saved'); };
+document.querySelectorAll('[data-bf]').forEach((c) => { c.onchange = async (e) => { const r = await post('/api/config', { browserFor: { [c.dataset.bf]: e.target.checked } }); if (!r.ok) toast('Could not save the setting', { bad: true }); }; });
+$('#optShow').onchange = async (e) => { const r = await post('/api/config', { qaHeadless: !e.target.checked }); if (!r.ok) toast('Could not save the setting', { bad: true }); };
+async function loadQaData() { try { const j = await (await fetch('/api/qa-data')).json(); $('#qaData').value = j.text || ''; $('#qaData').placeholder = ''; $('#qaDataMsg').textContent = ''; } catch (e) { /* ignore */ } }
+async function setWorkflow(on) {
+  const r = await post('/api/workflow', { on });
+  if (r.ok) { toast(on ? 'Workflow ON. Claude Code follows scope, approval, review and QA again.' : 'Workflow OFF. In Claude Code you can now chat and edit freely: nothing is added to scope docs.'); refresh(); }
+  else toast(r.error || 'Could not change the switch (is the dashboard server up to date? restart it)', { bad: true });
+}
+$('#wfSwitch').onclick = () => setWorkflow(!!S.paused);
+$('#wfResume').onclick = () => setWorkflow(true);
+$('#secSwitch').onclick = async () => {
+  const off = !!(S.security && S.security.off);
+  if (off) { const r = await post('/api/security', { off: false }); if (r.ok) { toast('Security rules ON again.'); refresh(); } else toast(r.error || 'Could not change it', { bad: true }); return; }
+  const a = window.prompt('Switch the security rules OFF: agents may then read .env and key files.\nFor how many minutes? (it switches itself back ON afterwards)', '60');
+  if (a === null) return;
+  const m = Number(a); if (!(m >= 1)) { toast('Enter a number of minutes, for example 60.', { bad: true }); return; }
+  const r = await post('/api/security', { off: true, minutes: m });
+  if (r.ok) { toast('Security rules OFF for ' + Math.min(1440, Math.round(m)) + ' minutes.'); refresh(); } else toast(r.error || 'Could not change it (restart the dashboard server)', { bad: true });
+};
+setInterval(() => { if (S && S.security && S.security.off && S.security.until) render(); }, 30000);
+$('#gitBtn').onclick = openGitModal;
+$('#autoBtn').onclick = () => { $('#autoModal').classList.add('show'); loadQaData(); };
+$('#runChip').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+$('#q').addEventListener('input', (e) => { F.q = e.target.value; renderBoard(); });
+$('#fProject').addEventListener('change', (e) => { F.project = e.target.value; saveF(); renderBoard(); });
+$('#fGroup').addEventListener('change', (e) => { F.group = e.target.checked; saveF(); renderBoard(); });
+document.addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+  if (e.key === 'Escape') {
+    const open = document.querySelectorAll('.modal.show');
+    if (typeof ticketGit !== 'undefined' && ticketGit && ticketGit.st.full) { ticketGit.st.full = false; ticketGit.draw(); }
+    else if (open.length) open.forEach((m) => m.classList.remove('show'));
+    else if (routeId()) go(null);
+  } else if (e.key === '/' && !typing && !routeId()) { e.preventDefault(); $('#q').focus(); }
+});
+/* ---- model settings ---- */
+const MROWS = [['scope', 'Analyst', 'writes scope docs'], ['develop', 'Developer', 'writes code'], ['review', 'Reviewer', 'checks the code'], ['seo', 'SEO Checker', 'checks SEO impact'], ['qa', 'QA Tester', 'runs the tests'], ['ask', 'Discuss chat', 'answers your questions']];
+const MCHOICES = [['', 'Default'], ['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku'], ['__custom', 'Other...']];
+let modelsKey = '';
+function renderModels() {
+  const r = R(); if (!r || !r.config) return;
+  const m = r.config.models || {}, key = JSON.stringify([m, r.config.model]);
+  if (key === modelsKey && $('#modelRows').children.length) return;
+  if ($('#modelRows').contains(document.activeElement) && modelsKey) return; // do not disturb typing
+  modelsKey = key;
+  $('#modelRows').innerHTML = MROWS.map(([k, name, sub]) => {
+    const v = m[k] || '', known = MCHOICES.some(([x]) => x === v);
+    return `<div class="mrow"><div><b>${name}</b><div style="font-size:11.5px;color:var(--muted)">${sub}</div></div><div class="mc"><select data-mk="${k}">${MCHOICES.map(([x, l]) => `<option value="${x}" ${(known ? x === v : x === '__custom') ? 'selected' : ''}>${x === '' && k === 'ask' ? 'Default (Sonnet)' : l}</option>`).join('')}</select><input data-mc="${k}" placeholder="model name" value="${known ? '' : esc(v)}" ${known ? 'hidden' : ''}></div></div>`;
+  }).join('');
+}
+async function saveModels(models) {
+  const r = await post('/api/config', { models });
+  if (r.ok) { modelsKey = ''; toast('Model saved. It is used from the next run.'); refresh(); } else toast(r.error || 'Could not save the model', { bad: true });
+}
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest && e.target.closest('select[data-mk]');
+  if (sel) {
+    const k = sel.dataset.mk, inp = document.querySelector(`input[data-mc="${k}"]`);
+    if (sel.value === '__custom') { inp.hidden = false; inp.focus(); return; }
+    inp.hidden = true; saveModels({ [k]: sel.value });
+    return;
+  }
+  const inp = e.target.closest && e.target.closest('input[data-mc]');
+  if (inp && inp.value.trim()) saveModels({ [inp.dataset.mc]: inp.value.trim() });
+});
+const PRESETS = { cheap: { scope: 'sonnet', develop: 'sonnet', review: 'sonnet', qa: 'sonnet', ask: 'sonnet' }, balanced: { scope: 'opus', develop: 'sonnet', review: 'opus', qa: 'sonnet', ask: 'sonnet' }, best: { scope: 'opus', develop: 'opus', review: 'opus', qa: 'opus', ask: 'opus' } };
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-preset]'); if (b) saveModels(PRESETS[b.dataset.preset]); });
+document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m) m.classList.remove('show'); }));
+
+/* ---------- markdown (escaped first, no raw HTML, no links) ---------- */
+function md(src) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  const inline = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const special = (l) => /^```|^#{1,4}\s|^\s*[-*]\s+|^\s*\d+\.\s+|^---+\s*$|^\s*\|.*\|\s*$/.test(l);
+  let h = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; h += '<pre><code>' + esc(buf.join('\n')) + '</code></pre>'; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const head = cells(l); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      h += '<table><thead><tr>' + head.map((c) => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      continue;
+    }
+    const hm = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (hm) { h += `<h${hm[1].length}>${inline(hm[2])}</h${hm[1].length}>`; i++; continue; }
+    if (/^---+\s*$/.test(l)) { h += '<hr>'; i++; continue; }
+    if (/^\s*[-*]\s+/.test(l)) { const it = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) it.push(lines[i++].replace(/^\s*[-*]\s+/, '')); h += '<ul>' + it.map((x) => '<li>' + inline(x) + '</li>').join('') + '</ul>'; continue; }
+    if (/^\s*\d+\.\s+/.test(l)) { const it = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) it.push(lines[i++].replace(/^\s*\d+\.\s+/, '')); h += '<ol>' + it.map((x) => '<li>' + inline(x) + '</li>').join('') + '</ol>'; continue; }
+    if (!l.trim()) { i++; continue; }
+    const p = [l]; i++;
+    while (i < lines.length && lines[i].trim() && !special(lines[i])) p.push(lines[i++]);
+    h += '<p>' + inline(p.join(' ')) + '</p>';
+  }
+  return h;
+}
+
+/* ---------- live connection ---------- */
+function setConn(on) { $('#dot').classList.toggle('on', on); $('#connText').textContent = on ? 'live' : 'reconnecting…'; }
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = (e) => { S = JSON.parse(e.data); offset = S.now - Date.now(); setConn(true); render(); };
+  es.onerror = () => setConn(false);
+}
+refresh();
+connect();
+loadGitOv();
+setInterval(() => { if (S) render(); }, 30000);
+setInterval(tickRunbar, 1000);
+</script>
+</body>
+</html>

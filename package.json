@@ -1,0 +1,15 @@
+{
+  "name": "shipgate",
+  "version": "1.0.0",
+  "description": "An approval-gated, stage-by-stage workflow and dashboard for AI coding agents (Claude Code): scope, approve, develop, review, QA.",
+  "bin": { "shipgate": "bin/shipgate.js" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/shipgate.js demo",
+    "start": "node bin/shipgate.js start"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["claude-code", "ai-agents", "workflow", "code-review", "guardrails", "developer-tools"],
+  "license": "MIT",
+  "files": ["bin", "lib", "dashboard", "claude", "presets", "templates", "demo", "docs", "README.md", "LICENSE"]
+}

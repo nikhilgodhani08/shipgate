@@ -1,0 +1,22 @@
+---
+description: Stage 4 - run the whole QA test plan from a scope doc in a real browser (run it, or re-run after fixes)
+argument-hint: <scope doc name, e.g. header-cls>
+---
+Run STAGE 4 (QA) only, for: $ARGUMENTS
+
+1. Find the scope doc in `{{ROOT}}/docs/task-scope/<project>/` (search all project subfolders, including grouped sub-folders such as `payments/stage-1-checkout.md`; the name may be `group/name`). If there is no clear match, list them and ask me which one.
+2. Read any "## User Feedback" sections in the scope doc first: they are my instructions about what to check or what changed.
+3. Make sure `{{ROOT}}/docs/qa-test-data.md` exists (URLs, dummy logins, dummy phone / OTP). Do not create or fill it yourself. If it is missing or blank, the tester will mark the affected cases NEEDS DATA.
+4. Plan the run. Read section 11 (QA TEST PLAN) and 12 once and list EVERY case ID. If the arguments contain `CONTINUE`, an earlier run already wrote results: read the latest "STAGE 4 - QA RESULTS" section, do NOT redo finished cases, do NOT start a new run section, and test only the case IDs listed in the arguments.
+   - Run the cases in BATCHES of 3 or 4 (related cases together, so a login or an OTP is used once). One `qa-tester` subagent call per batch: it gets the scope doc path, the case IDs and their steps, the User Feedback text, any value already provided by me, and nothing about how you reasoned. The browser stays open between batches, so a logged-in session carries over. Each subagent returns ONLY compact table rows (ID | result | steps and evidence | screenshot file name), no long prose.
+   - After EACH batch, write its rows into the scope doc right away under "STAGE 4 - QA RESULTS (run N)" (create the section with the first batch, append later). Progress must survive a crash. Do not stop until every ID has a row.
+   - If a batch needs a value you do not have (an OTP that was just sent to the dummy phone, a login, a yes/no), call the MCP tool `mcp__wfask__ask_user` yourself (subagents cannot): ask for everything you need in ONE question, wait for the answer, then pass it to the subagent. Never ask twice for the same thing. If the tool says SKIPPED or gives no answer, mark those cases NOT RUN (NEEDS DATA) and move on. If the tool does not exist (running manually in Claude Code), ask me in the chat instead.
+   - Every case ends PASS, FAIL or NOT RUN with a reason: no MANUAL leftovers, no "similar to above", no skipping. When all batches are done, finish the section: counts line `PASS: n | FAIL: n | NOT RUN: n | MANUAL: 0`, the failure details, and the last line `QA VERDICT: <QA PASSED | QA FAILED | QA INCOMPLETE | QA BLOCKED>`.
+   - The scope doc can be huge (old review reports). If the prompt names a QA DIGEST file, read only that and pass its path (not the whole doc) to subagents. Otherwise read only sections 1, 6, 8, 11, 12, the latest Stage 2 report and User Feedback, never the Stage 3 review reports.
+   - Environment first: do one smoke check (the app answers and shows this ticket's new behaviour, popups dismissed). If the environment is wrong (stale build, server down, blocking popup), never retry the same failing step more than twice: mark the affected cases NOT RUN (ENVIRONMENT: reason), verdict QA BLOCKED, and tell me what to fix. Never call a case FAIL while the environment is unproven.
+   - Budget: about 12 browser calls per case and under 45 per subagent batch; screenshots only for real visual checks (never full-page); a batch that runs out returns its partial rows with NOT RUN (BUDGET).
+   - Token saving: read pages with the snapshot or `browser_evaluate`, screenshots only for visual checks and failures (saved as files, never pasted back), do not re-read the whole scope doc for every batch.
+5. Show me the results table, the failures and what the tester still needs from me.
+6. If the scope doc status is `IN REVIEW` or `APPROVED` and the verdict is QA PASSED, set `Status: DONE`. For QA FAILED, QA INCOMPLETE or QA BLOCKED leave the status unchanged and wait for me.
+7. Do not fix failures without telling me first. Never commit or push.
+8. Commands: the tester may run normal commands (lint, curl, npm run build, npm start). In a dashboard run the important ones (build, start, install, npx, scripts, kill, database scripts) show a popup for me and wait; if I deny one, mark the cases that need it NOT RUN and continue. Run manually in Claude Code, ask me in the chat before build/start/install.

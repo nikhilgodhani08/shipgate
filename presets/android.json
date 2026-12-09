@@ -1,0 +1,16 @@
+{
+  "stack": "Kotlin, Gradle (native Android)",
+  "checks": { "lint": "./gradlew lintDebug", "format": null, "build": "./gradlew assembleDebug", "test": "./gradlew testDebugUnitTest" },
+  "qa": "manual",
+  "seo": false,
+  "neverRun": ["./gradlew connectedAndroidTest", "./gradlew installDebug", "./gradlew assembleRelease", "./gradlew bundleRelease", "adb "],
+  "secretFiles": ["*.jks", "*.keystore", "*.p12", "*.pfx", "keystore.properties", "signing.properties", "local.properties"],
+  "link": [],
+  "copyFiles": [".env", "local.properties"],
+  "agentRules": [
+    "This is a native Kotlin / Gradle app. Validate only with the exact plain commands from the project's check list; add no other flags or tasks.",
+    "Never run connected / instrumentation tests, adb, emulator commands, installDebug, or any release / bundle / signing task.",
+    "There is NO browser check for this app: skip the browser step for it. The owner tests on a real phone.",
+    "Released app versions cannot be force-updated: never remove or rename a field, endpoint or deep link the app already uses; extend instead."
+  ]
+}

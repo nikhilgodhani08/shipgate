@@ -1,0 +1,8 @@
+{
+  "stack": "Node.js, Express, SQL",
+  "checks": { "lint": "npm run lint", "format": null, "build": null, "test": null },
+  "qa": "browser",
+  "seo": false,
+  "neverRun": ["npm run migrate", "npx knex migrate", "npx knex seed", "npx sequelize db:migrate", "npm publish"],
+  "agentRules": ["Never run migrations or seeds. If the task needs a schema change, write the migration file only and say that the owner must run it."]
+}

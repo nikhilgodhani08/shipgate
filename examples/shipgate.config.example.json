@@ -1,0 +1,12 @@
+{
+  "name": "My Workflow",
+  "secretFiles": ["*.pem", "*.key"],
+  "projects": [
+    { "name": "web", "preset": "nextjs", "seo": true },
+    { "name": "api", "preset": "express-api",
+      "checks": { "lint": "npm run lint", "test": "npm test" },
+      "neverRun": ["npm run migrate", "npm run seed:prod"] },
+    { "name": "mobile", "preset": "android", "qa": "manual",
+      "agentRules": ["Released app versions cannot be force-updated: only add fields, never remove or rename them."] }
+  ]
+}

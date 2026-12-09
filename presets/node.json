@@ -1,0 +1,8 @@
+{
+  "stack": "Node.js",
+  "checks": { "lint": "npm run lint", "format": null, "build": "npm run build", "test": "npm test" },
+  "qa": "browser",
+  "seo": false,
+  "neverRun": ["npm publish"],
+  "agentRules": []
+}
