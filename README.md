@@ -19,9 +19,20 @@ Coding agents are fast, and that is the problem: they start editing before anyon
 
 It is **stack-agnostic**: a project is just a folder plus a preset (`nextjs`, `express-api`, `node`, `python`, `android`, `generic`) that says which commands the agents may run and whether QA happens in a browser or by hand.
 
-## Quick start
+## Before you start
 
-You need [Node.js 18+](https://nodejs.org) and the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (not needed for the demo).
+You need four things on your computer:
+
+| Need | Why |
+|---|---|
+| [Node.js 18 or newer](https://nodejs.org) | ShipGate runs on Node and has nothing else to install |
+| [Git](https://git-scm.com) | Used for diffs, branches and per-ticket workspaces. Your projects should be git repositories |
+| The [Claude Code CLI](https://docs.claude.com/en/docs/claude-code), logged in | It runs the agents with your own plan or API key. Not needed for the demo |
+| Internet on the first QA run | The QA browser (Playwright) downloads itself the first time |
+
+For browser QA you also need your app running locally and a test login in `docs/qa-test-data.md` (created for you on first start). Without Claude Code you can still try everything with `shipgate demo`.
+
+## Quick start
 
 1. **Start it.** Double-click `start.bat` (Windows) or run `./start.sh` (macOS / Linux). Or `node bin/shipgate.js`. The first start prepares everything by itself (workspace in `~/ShipGate`, the safety hook, the Claude commands) and opens the dashboard in your browser.
 2. **Choose your project folder.** A welcome window asks for it. Click *Choose project folder…*, pick the folder, done. ShipGate detects the type (Next.js, Express, Android, Python...) and fills in the safe commands for it.
